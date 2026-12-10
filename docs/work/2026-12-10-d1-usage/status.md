@@ -2,7 +2,31 @@
 
 开始：2026-12-10 12:13 Asia/Shanghai（首次核时）。原始请求、权限、未决项见[验收合同](acceptance-contract.md)；方案见[设计](../../designs/2026-12-10-d1-scan-budget.design.md)。
 
-## 谁在消耗
+## 16:12 当前状态（覆盖早先未决告警项）
+
+用户追加Durable Objects超限与gemigo.io故障，并明确选择保持免费、数据库等待2026-12-11 08:00 Asia/Shanghai重置。未购买套餐。当前证据：[DO与可用性验证](do-and-outage-evidence.json)。
+
+### gemigo.io
+
+15:59现场首页503，广场API500，错误明确为D1免费日读取额度耗尽；匿名me接口200。这是数据库硬限导致页面SSR一并失败。12:25的具体SQL降耗仍有效，但历史消耗不退还，且同账号其它数据库共享额度；早先热点优化不能证明全天容量足够。
+
+修复首页在目录数据不可用时仍交付现有静态产品内容与客户端，保留动态目录/个人页的503以避免伪造内容。D1额度错误统一503、DATABASE_QUOTA_EXCEEDED、Retry-After、no-store与真实UTC重置时间，不对外返回内部stack。Pages production `74db6e05-76f5-4075-ae24-aedfbc871ecb`于16:10:55生效；16:11首页200/约1.2秒，含实际JS模块。API版本`2c91423f-c1c2-45c7-a433-00f4a635b57d`已100%上线，广场实际返回503及retryAt=2026-12-11T00:00:00Z。数据库功能仍不可用，重置后未验收，不能称整站完全恢复。
+
+修后完整前端构建、真实Pages运行时SEO测试（包括目录故障首页200/脚本可加载/无虚构作品/目录503）、quota响应测试、全仓pnpm check与test:d1-budget通过。源码e98695d已推送；gh-pages发布触发真实Production，不以master preview为上线证据。
+
+12:30–16:09分库分析显示：内容库797512行、GemiGo652310行。内容库主要是几次对约99425行repository_objects做GROUP BY/字节统计的全表诊断，非正常帖子分页请求。没有重复执行这些诊断；其主目录有大量并发WIP和分叉，本次未覆盖或提交该仓库的他人改动。后续现场排查优先Cloudflare分析接口，不用全表统计消耗即将耗尽的日额。
+
+### Durable Objects
+
+12-09 UTC，stock-timing-lab的StockStation写入195996行，占观测全账号写入约99.5%；GemiGo为989行。免费日写入额度100000行：[官方价格](https://developers.cloudflare.com/durable-objects/platform/pricing/)。请求量较大的另一个来源为Relay(convene-ai-collab)的Workspace/Accounts合计92206次，接近100000/日免费请求额，但没有证据把本次写入超额归给它；本次未擅自降低其聊天刷新频率。
+
+股票研究站原来每次分页/行情checkpoint删除整个JSON的30K字符块再全量插入。已改为256K字符块（最坏UTF-8小于1MiB）、仅变化块UPSERT，删除超出新长度的尾块，保留原表/旧格式读取与事务原子性。24项测试通过，包括旧块迁移、大文档Unicode、崩溃回滚、短文档尾块清理、分批重启恢复；相同4MiB/20个检查点基准5600次旧行变更降至21次，未变文档写入0行。该数字是本地SQLite代表性基准，不是已观察到未来整天的账单降幅。
+
+16:08:49生产StockStation版本`3be5edf4-cffd-4ec4-a550-d6f05cecb2ec`全量生效，回读源码三项检查通过，原`20 8 * * *`cron保留。wrangler在已上传生效后重复写cron被免费5触发器上限拒绝，独立部署/日程API核验无丢失。源码和专项测试位于探索项目stock-timing-lab；其原来没有Git仓库，本次未擅自创建远端。未删除股票快照或研究数据。
+
+复盘：按真实错误撤销“热点优化等于整日可用”的推断；原API runbook补充共享预算和免费硬限的验证边界，原股票README补充持久化预算与恢复方法。不创建付费订阅或虚假后台监控。
+
+## 早先调查：谁在消耗
 
 从当前已认证的Cloudflare账号查询全部D1的GraphQL分析数据，按UTC日期统计。2026-12-09全账号读取24,959,174行，其中`gemigo-projects`读取24,587,561，占98.51%；它执行约101,114次读取查询，并非2459万次访问。12-10截至首次查询已读3,391,074行。
 

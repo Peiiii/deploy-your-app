@@ -167,3 +167,11 @@ new version was already at 100% and the existing two-minute cron was intact;
 production HTTP and a successful cron invocation confirmed rollout. A CLI
 nonzero exit alone does not mean the old script is still serving. Do not remove
 other Workers' schedules or purchase a plan to repair this verification case.
+
+Free-tier quotas are shared across databases on the account. Query-level savings
+cannot restore a quota already consumed by this or another application. Diagnose
+usage with Cloudflare analytics first: whole-table `COUNT`, `GROUP BY` and payload
+byte totals against a large repository also consume the remaining daily budget.
+A successful endpoint immediately after rollout does not prove it will remain
+available for the whole UTC day. Quota errors return 503 with `retryAt` and
+`Retry-After`; the landing page remains loadable during a catalogue outage.
