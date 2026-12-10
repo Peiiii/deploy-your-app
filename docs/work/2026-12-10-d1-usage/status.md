@@ -38,7 +38,9 @@
 
 实现Review已核：无业务删除、私人状态缓存或权限变动；旧索引竞争导致优化未生效的finding已修复并生产SQL复验；热度排序和按ID查询保留原计划。项目没有独立diff-only可维护性脚本，按实际diff做人工Review；`git diff --check`通过。目录索引定义沿现有迁移＋bootstrap惯例同步。
 
-源码提交/普通推送、Worker部署与部署后HTTP/cron验证尚未完成。
+源码`aaf04b8`已普通推送origin/master。2026-12-10 12:25:48新版本`f80c40ac-3b49-447d-97f4-943fdc52b1cf`已100%上线（部署ID `09af003f-e8a1-404a-aa23-70a2e5049169`）。`wrangler deploy`脚本上传/部署成功后，重复写原cron时被账号免费5触发器限制10072拒绝，命令退出1；随后独立API确认新版本100%、原`*/2 * * * *`仍存在，不需重新创建或购买套餐。回读线上脚本六项新查询/调度标记全部匹配。curl实测`/api/v1/me`为200/user:null，广场200/24items/1470total。部署后GraphQL Worker观测记录fetch 6次、cron 1次，均success/errors=0；原cron已真实执行成功。记录：[生产发布证据](production-rollout-evidence.json)。
+
+生产WebSocket tail因本机连接超时不可用，已停止；改用部署API、线上源码、HTTP和GraphQL交叉核验。未保持后台观察进程。交付记录同步后再次核对主目录master与origin/master。
 
 ## 未决与限制
 
@@ -46,4 +48,4 @@
 
 短期SQL实测证明具体热点降耗；全天真实用量需积累后才有完整结论，不宣称长期自动监控已建立。
 
-retrospective_state=pending。
+retrospective_state=completed；retrospective_decision=updated-existing-api-runbook：在原API README保存实际维护节奏、迁移先后及cron配额错误的独立判定；生产查询证据保留优化器仍选旧索引的反例与真实结果对照。不新增通用规则。已确认的降耗修复交付，具体告警项仍等待用户原文。

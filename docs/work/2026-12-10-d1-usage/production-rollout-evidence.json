@@ -1,0 +1,51 @@
+{
+  "worker_version": "f80c40ac-3b49-447d-97f4-943fdc52b1cf",
+  "deployment": "09af003f-e8a1-404a-aa23-70a2e5049169",
+  "activated_at": "2026-12-10T12:25:48+08:00",
+  "traffic_percent": 100,
+  "existing_cron": "*/2 * * * *",
+  "deployed_source_checks": {
+    "INDEXED BY idx_projects_explore_recent": true,
+    "INDEXED BY idx_projects_public_feed_recent": true,
+    "% 30 === 0": true,
+    "idx_deployment_attempts_pending": true,
+    "idx_projects_missing_timestamps": true,
+    "if (runCleanup)": true
+  },
+  "http": {
+    "/api/v1/me": {
+      "status": 200,
+      "user": null
+    },
+    "/api/v1/projects/explore?page=1&pageSize=24&sort=recent": {
+      "status": 200,
+      "items": 24,
+      "total": 1470
+    }
+  },
+  "observability_since": "2026-12-10T04:25:49Z",
+  "worker_observability": [
+    {
+      "dimensions": {
+        "eventType": "fetch",
+        "scriptName": "gemigo-api",
+        "status": "success"
+      },
+      "sum": {
+        "errors": 0,
+        "requests": 6
+      }
+    },
+    {
+      "dimensions": {
+        "eventType": "cron",
+        "scriptName": "gemigo-api",
+        "status": "success"
+      },
+      "sum": {
+        "errors": 0,
+        "requests": 1
+      }
+    }
+  ]
+}

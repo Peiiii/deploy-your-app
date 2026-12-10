@@ -159,3 +159,11 @@ After deploy you can sanity-check:
 - `GET https://<your-worker-domain>/api/v1/me` → `{ "user": null }` when not logged in
 - `GET https://<your-worker-domain>/api/v1/projects` → list of projects (may be empty)
 
+
+If deployment uploads a version but updating unchanged cron triggers returns
+Cloudflare error `10072` (free account trigger quota), inspect the script's
+`deployments` and `schedules` APIs before retrying. In the 2026-12-10 incident the
+new version was already at 100% and the existing two-minute cron was intact;
+production HTTP and a successful cron invocation confirmed rollout. A CLI
+nonzero exit alone does not mean the old script is still serving. Do not remove
+other Workers' schedules or purchase a plan to repair this verification case.
