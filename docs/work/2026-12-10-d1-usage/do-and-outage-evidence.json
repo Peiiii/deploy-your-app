@@ -73,10 +73,11 @@
     }
   },
   "stock_local_benchmark": {
-    "fixture": "4MiB JSON, 20 checkpoints",
+    "fixture": "4MiB non-uniform JSON; full payload changes each of 20 checkpoints",
     "legacy_row_changes": 5600,
-    "new_row_changes": 21,
+    "new_row_changes": 340,
     "unchanged_save_row_changes": 0,
     "tests_passed": 24
-  }
+  },
+  "stock_status_http_check": "Local direct workers.dev connection timed out; not claimed healthy from this check"
 }
