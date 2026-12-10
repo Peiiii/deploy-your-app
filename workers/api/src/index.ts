@@ -49,17 +49,17 @@ async function handleRequest(
 
 const worker: ExportedHandler<ApiWorkerEnv> = {
   async scheduled(_event, env) {
+    const scheduledAt = new Date(_event.scheduledTime);
+    const dailyMaintenance = scheduledAt.getUTCHours() === 3 && scheduledAt.getUTCMinutes() === 0;
+    const catalogMaintenance = scheduledAt.getUTCMinutes() % 30 === 0;
     await processPointsScheduled(env).catch(() => console.warn('Points maintenance failed'));
     if (env.PROJECTS_DB) await deployService.reconcilePending(env, env.PROJECTS_DB);
-    if (
-      env.PROJECTS_DB &&
-      new Date(_event.scheduledTime).getUTCHours() === 3 &&
-      new Date(_event.scheduledTime).getUTCMinutes() === 0
-    )
+    if (env.PROJECTS_DB && dailyMaintenance)
       await analyticsRepository.cleanup(env.PROJECTS_DB);
-    await scheduledRecommendation(env).catch(() =>
-      console.warn('Recommendation maintenance skipped')
-    );
+    if (catalogMaintenance)
+      await scheduledRecommendation(env, dailyMaintenance).catch(() =>
+        console.warn('Recommendation maintenance skipped')
+      );
     for (const project of await projectRepository.pendingStorageDeletions(env.PROJECTS_DB)) {
       try {
         if (env.APP_GATEWAY) {
@@ -78,9 +78,11 @@ const worker: ExportedHandler<ApiWorkerEnv> = {
     await processNotificationsScheduled(env).catch(() =>
       console.warn('Notification delivery will retry')
     );
-    await deploymentSourceService.cleanup(env);
-    await projectLanguageService.scanPending(env, env.PROJECTS_DB);
-    await metadataService.translatePendingDescriptions(env, env.PROJECTS_DB);
+    if (dailyMaintenance) await deploymentSourceService.cleanup(env);
+    if (catalogMaintenance) {
+      await projectLanguageService.scanPending(env, env.PROJECTS_DB);
+      await metadataService.translatePendingDescriptions(env, env.PROJECTS_DB);
+    }
   },
   async fetch(request, env, ctx) {
     try {

@@ -1,0 +1,74 @@
+{
+  "measured_at": "2026-12-10T12:24:00+08:00",
+  "environment": "Cloudflare production gemigo-projects, APAC/NRT",
+  "same_empty_result_queries": {
+    "provider": {
+      "before_rows_read": 2867,
+      "after_rows_read": 0,
+      "matched": 0,
+      "plan": [
+        "SEARCH deployment_attempts USING INDEX idx_deployment_attempts_provider_started (provider_deployment_id=?)"
+      ]
+    },
+    "pending": {
+      "before_rows_read": 2866,
+      "after_rows_read": 1,
+      "matched": 0,
+      "plan": [
+        "SCAN deployment_attempts USING INDEX idx_deployment_attempts_pending"
+      ]
+    },
+    "deletions": {
+      "before_rows_read": 1821,
+      "after_rows_read": 1,
+      "matched": 0,
+      "plan": [
+        "SCAN projects USING COVERING INDEX idx_projects_pending_storage"
+      ]
+    },
+    "backfill": {
+      "before_rows_read": 1820,
+      "after_rows_read": 1,
+      "matched": 0,
+      "plan": [
+        "SCAN projects USING INDEX idx_projects_missing_timestamps"
+      ]
+    },
+    "expired_calls": {
+      "before_rows_read": 2156,
+      "after_rows_read": 1,
+      "matched": 0,
+      "plan": [
+        "SEARCH explore_rec_calls USING INDEX idx_explore_rec_calls_created (created_at<?)"
+      ]
+    }
+  },
+  "explore_first_page": {
+    "success": true,
+    "same_results": true,
+    "matched": 24,
+    "before_rows_read": 2997,
+    "after_rows_read": 24,
+    "plan": [
+      "SCAN p USING INDEX idx_projects_explore_recent",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SEARCH project_likes USING COVERING INDEX idx_project_likes_project (project_id=?)",
+      "CORRELATED SCALAR SUBQUERY 2",
+      "SEARCH project_favorites USING COVERING INDEX sqlite_autoindex_project_favorites_1 (project_id=?)"
+    ]
+  },
+  "existing_provider": {
+    "rows_read": 1,
+    "matched": 1
+  },
+  "actual_legacy_update": {
+    "rows_read": 2,
+    "rows_written": 0,
+    "changes": 0
+  },
+  "additive_index_migration": {
+    "statements": 10,
+    "rows_read": 23483,
+    "rows_written": 8037
+  }
+}

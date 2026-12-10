@@ -123,6 +123,23 @@ pnpm exec wrangler secret put GITHUB_CLIENT_SECRET
 
 ## Build and deploy
 
+For the D1 scan-budget fix, apply `migrations/0010_d1_scan_budget.sql` to the existing
+production database before deploying the Worker:
+
+```bash
+cd workers/api
+pnpm exec wrangler d1 execute gemigo-projects --remote --file migrations/0010_d1_scan_budget.sql
+```
+
+This migration only adds indexes and can be rerun. Runtime schema bootstrap also
+creates the deployment, pending-storage and legacy-timestamp repair indexes.
+The two-minute cron retains deployment recovery, points and notifications.
+Recommendation indexing, language detection and description translation backfills
+run every 30 minutes; recommendation retention and temporary source cleanup run
+daily at 03:00 UTC. Manual indexing remains available. Run `pnpm test:d1-budget`
+from the repository root to verify SQL results/plans and the full-day schedule.
+See [D1 incident and production evidence](../../docs/work/2026-12-10-d1-usage/status.md).
+
 Type-check (optional, but recommended before deploy):
 
 ```bash

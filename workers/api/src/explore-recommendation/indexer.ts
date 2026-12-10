@@ -88,8 +88,8 @@ export async function indexPending(env: ApiWorkerEnv, requested = 16) {
     model: EMBEDDING_MODEL,
   };
 }
-export async function scheduledRecommendation(env: ApiWorkerEnv) {
+export async function scheduledRecommendation(env: ApiWorkerEnv, runCleanup = true) {
   if (!env.RECOMMENDATION_SECRET) return;
-  await cleanup(env.PROJECTS_DB);
+  if (runCleanup) await cleanup(env.PROJECTS_DB);
   await indexPending(env);
 }

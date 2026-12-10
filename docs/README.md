@@ -29,6 +29,7 @@
 | 文档 | 说明 |
 |------|------|
 | [部署指南](./deployment/DEPLOY.md) | 生产环境部署 |
+| [D1 用量修复](./work/2026-12-10-d1-usage/status.md) | 2026-12-10 分库归因、扫描修复与生产验证 |
 | [桌面端发布](./deployment/DESKTOP_RELEASE.md) | Desktop 应用发布 |
 
 ### 📦 SDK 开发 (`sdk/`)

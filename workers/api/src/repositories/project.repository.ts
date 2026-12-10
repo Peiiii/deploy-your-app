@@ -193,7 +193,7 @@ class ProjectRepository {
         (SELECT COUNT(*) FROM project_likes WHERE project_id = p.id) AS explore_likes,
         (SELECT COUNT(*) FROM project_favorites WHERE project_id = p.id) AS explore_favorites
         ${viewsSql}
-        FROM projects p WHERE ${whereSql}
+        FROM projects p ${popular ? '' : 'INDEXED BY idx_projects_explore_recent'} WHERE ${whereSql}
         ORDER BY ${orderSql} LIMIT ? OFFSET ?`)
         .bind(...(popular ? [options.fromDateInclusive] : []), ...params, options.limit, options.offset),
       db.prepare(`SELECT DISTINCT COALESCE(lang.value, 'und') AS language
@@ -359,6 +359,22 @@ class ProjectRepository {
         // Ignore error if column already exists.
       }
     }
+
+    await db.batch([
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_pending_storage
+        ON projects(updated_at, id) WHERE storage_deletion_pending = 1`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_missing_timestamps
+        ON projects(id) WHERE created_at IS NULL OR updated_at IS NULL
+          OR (last_success_at IS NULL AND status = 'Live')`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_explore_recent
+        ON projects(julianday(last_deployed) DESC, last_deployed DESC, id ASC)
+        WHERE (is_deleted = 0 OR is_deleted IS NULL) AND is_public = 1
+          AND status = 'Live' AND url IS NOT NULL AND TRIM(url) != ''`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_public_feed_recent
+        ON projects(last_deployed DESC, id ASC)
+        WHERE (is_deleted = 0 OR is_deleted IS NULL) AND is_public = 1
+          AND status = 'Live' AND url IS NOT NULL AND TRIM(url) != ''`),
+    ]);
 
     await db
       .prepare(
@@ -653,7 +669,7 @@ class ProjectRepository {
     if (ids) { where.push('id IN (SELECT value FROM json_each(?))'); params.push(JSON.stringify(ids)); }
     const columns = `id,name,description,category,tags,owner_id,last_deployed,last_success_at,
       status,is_public,is_deleted,app_language` + (projection==='delivery' ? ',url,slug,repo_url,source_type,default_locale,localized_metadata' : '');
-    const result = await db.prepare(`SELECT ${columns} FROM projects WHERE ${where.join(' AND ')}
+    const result = await db.prepare(`SELECT ${columns} FROM projects ${ids || options.includeDeleted ? '' : 'INDEXED BY idx_projects_public_feed_recent'} WHERE ${where.join(' AND ')}
       ORDER BY last_deployed DESC,id ASC LIMIT 1500`).bind(...params).all<ProjectRow>();
     return (result.results || []).map(row => this.mapRowToProject(row));
   }

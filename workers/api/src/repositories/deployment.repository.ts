@@ -147,6 +147,13 @@ class DeploymentRepository {
     const columns = await db
       .prepare('PRAGMA table_info(deployment_attempts)')
       .all<{ name: string }>();
+    await db.batch([
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_deployment_attempts_provider_started
+        ON deployment_attempts(provider_deployment_id, started_at DESC)`),
+      db.prepare(`CREATE INDEX IF NOT EXISTS idx_deployment_attempts_pending
+        ON deployment_attempts(started_at)
+        WHERE status IN ('started', 'accepted') AND provider_deployment_id IS NOT NULL`),
+    ]);
     for (const name of ['stage', 'build_mode', 'error_message', 'result_url']) {
       if (!columns.results.some((column) => column.name === name)) {
         await db
