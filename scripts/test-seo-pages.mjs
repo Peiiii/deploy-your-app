@@ -196,6 +196,12 @@ try {
   assert.equal((await mf.dispatchFetch('https://gemigo.io/u/missing')).status, 404);
   assert.equal((await mf.dispatchFetch('https://gemigo.io/u/broken')).status, 503);
   unavailable = true;
+  const unavailableHome = await mf.dispatchFetch('https://gemigo.io/');
+  assert.equal(unavailableHome.status, 200, 'landing page survives catalogue database outage');
+  const unavailableHtml = await unavailableHome.text();
+  assert.ok(unavailableHtml.includes(renderSeoContent(getSeo(new URL('https://gemigo.io/')))));
+  assert.ok(unavailableHtml.includes('type="module"'), 'client application remains loadable');
+  assert.ok(!unavailableHtml.includes('Science &lt;app&gt;'), 'outage never fabricates catalogue data');
   assert.equal((await mf.dispatchFetch('https://gemigo.io/catalog')).status, 503);
   unavailable = false;
   const verification = await mf.dispatchFetch('https://gemigo.io/google0dd0feb10e3c1fd1.html');

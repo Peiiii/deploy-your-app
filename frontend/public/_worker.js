@@ -105,7 +105,9 @@ export default {
     try {
       dynamic = await loadPublicSeo(url, env.BACKEND_ORIGIN);
     } catch {
-      return new Response('Public content is temporarily unavailable. Please retry.', {
+      // The landing page has complete static product content. A catalogue
+      // outage must not prevent loading the site or its client application.
+      if (path !== '/') return new Response('Public content is temporarily unavailable. Please retry.', {
         status: 503,
         headers: {
           'Content-Type': 'text/plain; charset=utf-8',

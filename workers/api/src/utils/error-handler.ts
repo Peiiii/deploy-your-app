@@ -61,6 +61,19 @@ export class ProjectCountLimitError extends AppError {
 }
 
 export function handleError(error: unknown): Response {
+  if (error instanceof Error && error.message.includes('D1_ERROR') &&
+      error.message.includes('free tier daily')) {
+    const reset = new Date();
+    reset.setUTCHours(24, 0, 0, 0);
+    const response = jsonResponse({
+      error: 'The database daily quota is exhausted. Please retry after the reset.',
+      code: 'DATABASE_QUOTA_EXCEEDED',
+      retryAt: reset.toISOString(),
+    }, 503);
+    response.headers.set('Retry-After', String(Math.max(1, Math.ceil((reset.getTime() - Date.now()) / 1000))));
+    response.headers.set('Cache-Control', 'no-store');
+    return response;
+  }
   if (error instanceof AppError) {
     console.error(`[${error.name}] ${error.message}`, {
       statusCode: error.statusCode,
