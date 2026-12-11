@@ -19,12 +19,13 @@ let now = 0;
 let reads: string[] = [];
 let failRead = false;
 let failWrite = false;
+let htmlRewrites = 0;
 const cached = new Map<string, { bytes: ArrayBuffer; headers: Headers; expires: number }>();
 const originalCaches = globalThis.caches;
 Object.defineProperty(globalThis, 'HTMLRewriter', { configurable: true, value: class {
   on() { return this; }
   onDocument() { return this; }
-  transform(response: Response) { return response; }
+  transform(response: Response) { htmlRewrites++; return response; }
 } });
 Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: {
   async match(request: Request) {
@@ -74,15 +75,19 @@ try {
   assert.equal(hot.response.headers.get('cache-control'), 'no-cache');
   assert.equal(reads.length, 0, 'a fully warm request reads no R2 objects');
   const etag = hot.response.headers.get('etag')!;
+  htmlRewrites = 0;
   for (const condition of [etag, etag.replace(/^W\//, ''), `"unrelated", ${etag}`, '*']) {
     const result = await request('/', { 'if-none-match': condition });
     assert.equal(result.response.status, 304);
     assert.equal(result.body, '');
     assert.equal(result.response.headers.has('content-length'), false);
   }
+  assert.equal(htmlRewrites, 0, '304 validators skip document rewriting');
   assert.equal((await request('/', { 'if-none-match': '"different"' })).response.status, 200);
+  htmlRewrites = 0;
   const head = await request('/', {}, 'HEAD');
   assert.equal(head.body, '');
+  assert.equal(htmlRewrites, 0, 'HEAD skips document rewriting');
   assert.equal(head.response.headers.get('etag'), etag);
   assert.equal(reads.length, 0);
   assert.equal((await request('/route')).body, '<h1>A</h1>');

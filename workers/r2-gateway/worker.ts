@@ -532,6 +532,11 @@ export default {
       const etag = headers.get('etag');
       if (etag) headers.set('etag', `W/${etag.replace(/^W\//, '').replace(/"$/, `-hosting-${runtimeAssets.tailwind.sha256.slice(0, 8)}-favicon-v2-fonts-v3${analyticsEnabled ? "-analytics-v2" : ""}"`)}`);
       headers.delete('content-length');
+      // A HEAD or matching browser validator needs no document transformation.
+      // Avoid buffering/parsing HTML only to discard it for a 304 response.
+      if (request.method === 'HEAD' || matchesEtag(request.headers.get('if-none-match'), headers.get('etag'))) {
+        return respondWithValidation(request, result.response, headers, ctx);
+      }
       // Origin objects stay byte-for-byte intact; this is a delivery-only URL substitution.
       const fonts = await rewriteFontHtml(new Response(result.response.body, { headers }), url.href, `https://${CENTRAL_THUMBNAIL_HOST}.${rootDomain}`);
       const response = rewriteSharedRuntime(fonts, rootDomain, url.origin, analyticsEnabled);
