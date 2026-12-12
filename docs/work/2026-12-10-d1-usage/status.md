@@ -2,6 +2,29 @@
 
 开始：2026-12-10 12:13 Asia/Shanghai（首次核时）。原始请求、权限、未决项见[验收合同](acceptance-contract.md)；方案见[设计](../../designs/2026-12-10-d1-scan-budget.design.md)。
 
+## 2026-12-12 16:35 再次近限额：目标 active，线上已止住主要读取放大
+
+用户明确要求“限额又要超了，根本没解决……立即解决……设定目标”。目标已在当前聊天建立且保持active：免费套餐内停止异常增长、修复并发布源头、恢复GemiGo，以生产实际增长率验收。不是再次把commit或局部测试当作用户目标完成。开始15:56:57 Asia/Shanghai；证据：[复发排查与修复](2026-12-12-repeat-exhaustion-evidence.json)。
+
+15:58左右账号UTC12-12 D1读取1130162、写入35211；DO读取4669462/5000000，其中Relay Workspace4563739；Workers46276/100000。此次最紧迫的是DO读取，不是再次假定D1仍在硬封。D1内容库API元数据约87MB，GemiGo约48MB；未执行全表统计或破坏性清理。
+
+定位到两层放大：Workspace每次GET /api/state重复读取历史通知投影；本机旧Codex/DeepSeek接收器已被服务器拒绝PUT /api/agent-service，launchd仍以KeepAlive/RunAtLoad不断重启，启动时又先读取完整state。实时tail只保留method/route/UA/状态与匿名客户端分组，不保存Authorization或消息内容。
+
+已执行：
+- 原Workspace owner保留每次鲜读凭据/权限，只缓存按actor/role/cursor隔离的派生通知字段；全局显示档案60秒单飞。通知messageFacts由指定消息的索引起步，避免扫描其它历史决策。
+- 仅内存缓存不足以应对不断冷重启，进一步新增最多128行的同Workspace派生SQLite缓存，15分钟TTL，写请求开始/结束、业务保存和通知alarm均失效。真实SQLite回归：50次连续旧式轮询只读100行；重新构建Workspace实例后冷读3行；新消息与撤权即时生效。8项相关通知/状态/引导/权限回归、完整build/typecheck通过。
+- 本机com.peiiii.relay.codex与com.peiiii.relay.deepseek已disable+bootout，鲜读核验均unloaded且无live-run进程。原配置与会话保留；~/.relay/live-run.ts在导入CLI/读取凭据前检查本地暂停标记，两种adapter直接执行均无联网退出。备份和恢复说明在~/.relay/repairs/2026-12-12-cloudflare-budget/；只有用户明确恢复后才启用，生产接收器暂停仍为true。
+
+生产版本：16:05:22 a3049f66；16:10:12 4fa1fc67；最终跨重启保护7bd3d862-57fc-465b-8d8a-0f1e84f2d4e7，16:24:05全量100%生效。源代码普通推送Relay/main，最终SHA见该仓库最新交付记录。
+
+实际分钟证据：修前Workspace每分钟9458–10582行、Accounts约217–245行；16:26、16:27、16:28、16:29已出现Workspace30行/分钟、Accounts35行/分钟（完整窗口）。这是线上实际数，不是假时钟外推。旧已用量不会返还，DO仪表盘仍约95.5%；要看增速和剩余额度，不能要求数字立即降低。
+
+GemiGo首页和/api/v1/projects均实测200，列表50项、total1805；Relay静态首页200。此次未升级付费、未删除业务数据、未恢复接收器。
+
+尚在验收：仍有约20次/分钟的旧Node请求，其中暂停服务PUT为403；主机未确定，当前可用Windows入口离线，nextclaw-vps原SSH鉴权拒绝；另一个可连VPS是不同主机，其HEG relay无关联，未停止。服务端跨重启保护已把这类读取成本压低，但不声称物理进程已全停。16:34鲜读日总量：D1读取1257523、写入35721；DO读取4775175、写入184；Workers50305。DO剩224825行，Workers剩49695次；16:29–16:32完整分钟Workspace30/30/30/36行、Accounts35/28/35/42行，异常高速增长已经停止，旧日额占用不会返还。当前目标保持active，继续账号各产品余量与增长率检查；完整UTC日余量尚未通过，不把当前10分钟降幅冒充整日保证。
+
+复盘与运行入口：账户事故先取GraphQL分产品日总量与分钟增量，再沿命中的原进程/查询owner修；进程快照会漏掉短命KeepAlive任务，必须同时查launchd/systemd与实际tail。远端“暂停接收”不等于客户端已停，须验证自动重启控制与冷启动成本。原总量与状态不足时不再宣布整体完成。
+
 ## 2026-12-12 01:35 最新排查与处理
 
 用户再次报告“今天worker又超出限制了，立即排查并解决”。保持免费，不购买套餐；此次按当前UTC日、上个完整UTC日和各独立预算分开取证，不能以局部测试或某个产品降耗冒充账号总量闭环。证据：[12日账号与部署](2026-12-12-worker-budget-evidence.json)。

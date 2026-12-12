@@ -1,0 +1,260 @@
+{
+  "goal": "active; stop abnormal shared free-tier consumption, restore GemiGo and verify production trends",
+  "startedAt": "2026-12-12T15:56:57+08:00",
+  "initialDaily": {
+    "d1": {
+      "readQueries": 20191,
+      "rowsRead": 1130162,
+      "rowsWritten": 35211,
+      "writeQueries": 1654
+    },
+    "do": {
+      "duration": 109.938859136,
+      "rowsRead": 4669462,
+      "rowsWritten": 125
+    },
+    "workers": {
+      "errors": 493,
+      "requests": 46276
+    }
+  },
+  "latest": {
+    "at": "2026-12-12T08:34:11.094778+00:00",
+    "daily": {
+      "d1": {
+        "rowsRead": 1257523,
+        "rowsWritten": 35721
+      },
+      "do": {
+        "duration": 119.37681651199999,
+        "rowsRead": 4775175,
+        "rowsWritten": 184
+      },
+      "doi": {
+        "errors": 370,
+        "requests": 31736
+      },
+      "w": {
+        "errors": 530,
+        "requests": 50305
+      }
+    },
+    "minutes": [
+      {
+        "minute": "2026-12-12T08:20:00Z",
+        "accounts": 35,
+        "workspace": 1030,
+        "otherDO": 258,
+        "workers": 348,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:21:00Z",
+        "accounts": 35,
+        "workspace": 1030,
+        "workers": 49,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:22:00Z",
+        "workspace": 1030,
+        "accounts": 35,
+        "workers": 41,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:23:00Z",
+        "accounts": 35,
+        "workspace": 1030,
+        "workers": 25,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:24:00Z",
+        "accounts": 35,
+        "workspace": 435,
+        "workers": 24,
+        "errors": 1,
+        "relayRequests": 19
+      },
+      {
+        "minute": "2026-12-12T08:25:00Z",
+        "accounts": 28,
+        "workspace": 134,
+        "workers": 25,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:26:00Z",
+        "workspace": 30,
+        "accounts": 35,
+        "workers": 70,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:27:00Z",
+        "workspace": 30,
+        "accounts": 35,
+        "workers": 228,
+        "errors": 1,
+        "relayRequests": 27
+      },
+      {
+        "minute": "2026-12-12T08:28:00Z",
+        "workspace": 30,
+        "accounts": 35,
+        "workers": 50,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:29:00Z",
+        "workspace": 30,
+        "accounts": 35,
+        "workers": 26,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:30:00Z",
+        "workspace": 30,
+        "accounts": 28,
+        "workers": 32,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:31:00Z",
+        "workspace": 30,
+        "accounts": 35,
+        "workers": 22,
+        "errors": 1,
+        "relayRequests": 20
+      },
+      {
+        "minute": "2026-12-12T08:32:00Z",
+        "workspace": 36,
+        "accounts": 42,
+        "workers": 58,
+        "errors": 1,
+        "relayRequests": 21
+      },
+      {
+        "minute": "2026-12-12T08:33:00Z",
+        "accounts": 21,
+        "workspace": 12,
+        "workers": 41,
+        "errors": 1,
+        "relayRequests": 15
+      }
+    ]
+  },
+  "releases": [
+    {
+      "id": "be641ff5-5906-4526-bb71-aaeabd4fbfb4",
+      "created_on": "2026-12-12T08:05:22.431218Z",
+      "versions": [
+        {
+          "version_id": "a3049f66-f000-4162-bf63-ca6c963bc8d2",
+          "percentage": 100
+        }
+      ]
+    },
+    {
+      "id": "944f81ed-ba43-4120-9e7a-fb9e7e7fcc2f",
+      "created_on": "2026-12-12T08:10:12.676662Z",
+      "versions": [
+        {
+          "version_id": "4fa1fc67-7f20-4fc1-a2b6-0cdc1fc448e7",
+          "percentage": 100
+        }
+      ]
+    },
+    {
+      "id": "bcb4fd92-05ac-41af-99bf-3831d9770119",
+      "created_on": "2026-12-12T08:24:05.202971Z",
+      "versions": [
+        {
+          "version_id": "7bd3d862-57fc-465b-8d8a-0f1e84f2d4e7",
+          "percentage": 100
+        }
+      ]
+    }
+  ],
+  "localPause": [
+    {
+      "label": "com.peiiii.relay.deepseek",
+      "loaded": false,
+      "KeepAlive": true,
+      "RunAtLoad": true
+    },
+    {
+      "label": "com.peiiii.relay.codex",
+      "loaded": false,
+      "KeepAlive": true,
+      "RunAtLoad": true
+    }
+  ],
+  "pauseGuard": {
+    "path": "~/.relay/live-run.ts",
+    "marker": "~/.relay/receiver-control-paused",
+    "beforeImportAndCredentialRead": true,
+    "directTests": [
+      "codex exit 0 without networking",
+      "deepseek exit 0 without networking"
+    ],
+    "backup": "~/.relay/repairs/2026-12-12-cloudflare-budget/"
+  },
+  "productionHealth": {
+    "gemigo.io": 200,
+    "gemigo.io/api/v1/projects": {
+      "status": 200,
+      "returnedItems": 50,
+      "total": 1805
+    },
+    "relay.peiiii.com": 200
+  },
+  "tests": {
+    "workerRegressions": 8,
+    "warmStateRequests": 50,
+    "warmWorkspaceRowsRead": 100,
+    "coldInstanceWorkspaceRowsRead": 3,
+    "profileFetchesForWarmLoop": 1,
+    "buildAndTypecheck": "passed"
+  },
+  "remaining": {
+    "legacyNodeRequestsPerMinute": 20,
+    "legacyNodeSource": "not yet controlled; prior workspace inventory includes VPS DeepSeek, but not attributed definitively to that host",
+    "existingSsh": "Windows offline; nextclaw-vps authentication refused; accessible xianyu-vps is a different host and its HEG relay was left untouched",
+    "acceptance": "keep active until account-wide remaining budget and actual growth are verified; do not infer all-day success from local tests"
+  },
+  "measuredResult": {
+    "workspaceRowsPerMinuteBefore": [
+      9458,
+      10582
+    ],
+    "workspaceRowsPerMinuteAfter": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "accountsRowsPerMinuteAfter": [
+      35,
+      28,
+      35,
+      42
+    ],
+    "productionIntervals": "2026-12-12T08:29:00Z through 08:32:00Z",
+    "workspaceReadReductionPercentAt30Rows": 99.7,
+    "remainingCurrentDoReads": 224825,
+    "remainingCurrentWorkerRequests": 49695,
+    "goalStatus": "active; full UTC-day/account margin still being checked"
+  }
+}
