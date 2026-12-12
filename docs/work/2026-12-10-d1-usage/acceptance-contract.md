@@ -1,6 +1,6 @@
 # GemiGo 免费预算修复验收
 
-contract-id=D1-20261210；flow=bugfix；scope-revision=4（公开证据分离，不改变原目标或验收范围）。免费套餐边界保持，保护并发WIP，适用发布后精确提交普通推送origin/master。
+contract-id=D1-20261210；flow=bugfix；scope-revision=5（新增生产扫描流量返工，原目标与免费边界保持）。免费套餐边界保持，保护并发WIP，适用发布后精确提交普通推送origin/master。
 
 | ID | Required | Status | 证据 |
 | --- | --- | --- | --- |
@@ -17,5 +17,7 @@ contract-id=D1-20261210；flow=bugfix；scope-revision=4（公开证据分离，
 | WG-04 | true | passed | 原公共运行时URL静态直出、95份Docs保留、4文件HTTP/headers/隔离验证通过。 |
 | WG-05 | true | passed | 公共Explore聚合缓存、有界存储、同事务失效、生产1行命中及原业务回归。 |
 | WG-06 | true | passed | 地址候选索引seek、完整推荐特征的有界分片和同事务失效；真实D1/HTTP/并发/隔离回归，0012及333433f7生产100%，行数实测与原维护周期通过。 |
+
+| WG-07 | true | investigating | 网关出现集中扫描及资源超限；当前核查现有边缘访问权限与重复页面处理，须以生产路径重放及后续增长核验，不把自然回落当作已部署拦截。 |
 
 设计：[D1扫描预算](../../designs/2026-12-10-d1-scan-budget.design.md)。公开结果：[status.md](status.md)；机器投影：[2026-12-12-repeat-exhaustion-evidence.json](2026-12-12-repeat-exhaustion-evidence.json)。原完整账号合同未删除，私有保存不等于降低验收标准；本项目局部passed不能关闭父目标。
