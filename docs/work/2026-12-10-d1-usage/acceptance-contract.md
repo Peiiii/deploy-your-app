@@ -16,5 +16,6 @@ contract-id=D1-20261210；flow=bugfix；scope-revision=4（公开证据分离，
 | WG-03 | true | observing | 全账号来源、进程停止及短期增速已实核；完整UTC日余量仍须验收，不因公开证据投影而关闭或缩小。完整原合同和实时接续由私有运维记录保存。 |
 | WG-04 | true | passed | 原公共运行时URL静态直出、95份Docs保留、4文件HTTP/headers/隔离验证通过。 |
 | WG-05 | true | passed | 公共Explore聚合缓存、有界存储、同事务失效、生产1行命中及原业务回归。 |
+| WG-06 | true | passed | 地址候选索引seek、完整推荐特征的有界分片和同事务失效；真实D1/HTTP/并发/隔离回归，0012及333433f7生产100%，行数实测与原维护周期通过。 |
 
 设计：[D1扫描预算](../../designs/2026-12-10-d1-scan-budget.design.md)。公开结果：[status.md](status.md)；机器投影：[2026-12-12-repeat-exhaustion-evidence.json](2026-12-12-repeat-exhaustion-evidence.json)。原完整账号合同未删除，私有保存不等于降低验收标准；本项目局部passed不能关闭父目标。

@@ -24,9 +24,10 @@
     },
     {
       "service": "GemiGo API",
-      "version": "1a9f245b-81f8-41c6-bd62-8f2fce6cfc42",
-      "at": "2026-12-12T09:31:52.96717Z",
-      "percentage": 100
+      "version": "333433f7-18f9-47ed-a9b7-606b97947a73",
+      "at": "2026-12-12T11:00:30.736469Z",
+      "percentage": 100,
+      "previousVersion": "1a9f245b-81f8-41c6-bd62-8f2fce6cfc42"
     }
   ],
   "thumbnailProtection": {
@@ -204,5 +205,49 @@
       "items": 12
     }
   ],
-  "accountAcceptance": "observing a complete UTC day; this public record does not declare whole-account completion"
+  "accountAcceptance": "observing a complete UTC day; this public record does not declare whole-account completion",
+  "hotReadProtection": {
+    "sourceCommit": "8a72f78",
+    "migration": "0012_hot_read_budget.sql",
+    "productionQueryCost": {
+      "parts": 24,
+      "rowsRead": 25,
+      "rowsWritten": 0,
+      "totalPayloadBytes": 2765844,
+      "maxPartBytes": 131024,
+      "emptySlugRowsRead": 2,
+      "slugMatches": 0
+    },
+    "recommendedHttp": [
+      {
+        "status": 200,
+        "enabled": true,
+        "algorithm": "content",
+        "items": 12,
+        "elapsedSeconds": 2.22,
+        "serverTiming": "recommendation;dur=834.0,settings;dur=34.0,identity;dur=0.0,candidates;dur=608.0,ranking;dur=0.0,snapshot;dur=0.0,delivery;dur=42.0,authors;dur=150.0"
+      },
+      {
+        "status": 200,
+        "items": 12,
+        "algorithm": "content",
+        "serverTiming": "recommendation;dur=778.0,settings;dur=16.0,identity;dur=0.0,candidates;dur=567.0,ranking;dur=0.0,snapshot;dur=0.0,delivery;dur=47.0,authors;dur=148.0"
+      }
+    ],
+    "tests": {
+      "unrelatedSlugs": 1200,
+      "emptyCandidateRows": 3,
+      "unchangedFeatureUniverse": 1500,
+      "persistedParts": 24,
+      "coldMemoryReads": 10,
+      "coldFeatureRowsIncludingGenerationChecks": 261,
+      "concurrentLoadSingleFlight": true,
+      "mutationAndCrossDatabaseIsolation": true,
+      "originalRecommendationPrivacyAndBudgetRegressions": "passed",
+      "publicationAddressHttpWith1000Collisions": "passed",
+      "fullRepositoryCheck": "passed"
+    },
+    "unchangedCron": "*/2 * * * *",
+    "scope": "feature data and occupied-address reads only; fresh catalog visibility, permissions, model budget and full candidate limit preserved"
+  }
 }
