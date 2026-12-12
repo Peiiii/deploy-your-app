@@ -19,139 +19,118 @@
     }
   },
   "latest": {
-    "at": "2026-12-12T08:34:11.094778+00:00",
+    "at": "2026-12-12T09:58:53.556028+00:00",
     "daily": {
       "d1": {
-        "rowsRead": 1257523,
-        "rowsWritten": 35721
+        "rowsRead": 1587262,
+        "rowsWritten": 37053
       },
       "do": {
-        "duration": 119.37681651199999,
-        "rowsRead": 4775175,
-        "rowsWritten": 184
+        "duration": 138.60868825600002,
+        "rowsRead": 4779975,
+        "rowsWritten": 215
       },
       "doi": {
         "errors": 370,
-        "requests": 31736
+        "requests": 32733
       },
       "w": {
-        "errors": 530,
-        "requests": 50305
+        "errors": 615,
+        "requests": 53257
       }
     },
     "minutes": [
       {
-        "minute": "2026-12-12T08:20:00Z",
-        "accounts": 35,
-        "workspace": 1030,
-        "otherDO": 258,
-        "workers": 348,
+        "minute": "2026-12-12T09:44:00Z",
+        "workspace": 12,
+        "workers": 19,
         "errors": 1,
-        "relayRequests": 20
+        "relayRequests": 6
       },
       {
-        "minute": "2026-12-12T08:21:00Z",
-        "accounts": 35,
-        "workspace": 1030,
-        "workers": 49,
+        "minute": "2026-12-12T09:45:00Z",
+        "workspace": 12,
+        "workers": 19,
         "errors": 1,
-        "relayRequests": 20
+        "relayRequests": 6
       },
       {
-        "minute": "2026-12-12T08:22:00Z",
-        "workspace": 1030,
-        "accounts": 35,
-        "workers": 41,
+        "minute": "2026-12-12T09:46:00Z",
+        "workspace": 10,
+        "workers": 15,
         "errors": 1,
-        "relayRequests": 20
+        "relayRequests": 5
       },
       {
-        "minute": "2026-12-12T08:23:00Z",
-        "accounts": 35,
-        "workspace": 1030,
-        "workers": 25,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:24:00Z",
-        "accounts": 35,
-        "workspace": 435,
-        "workers": 24,
-        "errors": 1,
-        "relayRequests": 19
-      },
-      {
-        "minute": "2026-12-12T08:25:00Z",
-        "accounts": 28,
-        "workspace": 134,
-        "workers": 25,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:26:00Z",
-        "workspace": 30,
-        "accounts": 35,
-        "workers": 70,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:27:00Z",
-        "workspace": 30,
-        "accounts": 35,
-        "workers": 228,
-        "errors": 1,
-        "relayRequests": 27
-      },
-      {
-        "minute": "2026-12-12T08:28:00Z",
-        "workspace": 30,
-        "accounts": 35,
-        "workers": 50,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:29:00Z",
-        "workspace": 30,
-        "accounts": 35,
-        "workers": 26,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:30:00Z",
-        "workspace": 30,
-        "accounts": 28,
-        "workers": 32,
-        "errors": 1,
-        "relayRequests": 20
-      },
-      {
-        "minute": "2026-12-12T08:31:00Z",
-        "workspace": 30,
-        "accounts": 35,
+        "minute": "2026-12-12T09:47:00Z",
+        "workspace": 12,
         "workers": 22,
         "errors": 1,
-        "relayRequests": 20
+        "relayRequests": 6
       },
       {
-        "minute": "2026-12-12T08:32:00Z",
-        "workspace": 36,
-        "accounts": 42,
-        "workers": 58,
-        "errors": 1,
-        "relayRequests": 21
-      },
-      {
-        "minute": "2026-12-12T08:33:00Z",
-        "accounts": 21,
+        "minute": "2026-12-12T09:48:00Z",
         "workspace": 12,
-        "workers": 41,
+        "workers": 13,
         "errors": 1,
-        "relayRequests": 15
+        "relayRequests": 6
+      },
+      {
+        "minute": "2026-12-12T09:49:00Z",
+        "workspace": 12,
+        "workers": 19,
+        "errors": 1,
+        "relayRequests": 6
+      },
+      {
+        "minute": "2026-12-12T09:50:00Z",
+        "workspace": 8,
+        "workers": 13,
+        "errors": 1,
+        "relayRequests": 5
+      },
+      {
+        "minute": "2026-12-12T09:51:00Z",
+        "workspace": 12,
+        "workers": 11,
+        "errors": 1,
+        "relayRequests": 6
+      },
+      {
+        "minute": "2026-12-12T09:52:00Z",
+        "workspace": 12,
+        "workers": 22,
+        "errors": 1,
+        "relayRequests": 6
+      },
+      {
+        "minute": "2026-12-12T09:53:00Z",
+        "workspace": 10,
+        "workers": 20,
+        "errors": 1,
+        "relayRequests": 5
+      },
+      {
+        "minute": "2026-12-12T09:54:00Z",
+        "workspace": 10,
+        "workers": 19,
+        "errors": 1,
+        "relayRequests": 5
+      },
+      {
+        "minute": "2026-12-12T09:55:00Z",
+        "workers": 5,
+        "errors": 1
+      },
+      {
+        "minute": "2026-12-12T09:56:00Z",
+        "workers": 26,
+        "errors": 1
+      },
+      {
+        "minute": "2026-12-12T09:57:00Z",
+        "workers": 2,
+        "errors": 1
       }
     ]
   },
@@ -229,10 +208,10 @@
     "buildAndTypecheck": "passed"
   },
   "remaining": {
-    "legacyNodeRequestsPerMinute": 20,
-    "legacyNodeSource": "not yet controlled; prior workspace inventory includes VPS DeepSeek, but not attributed definitively to that host",
-    "existingSsh": "Windows offline; nextclaw-vps authentication refused; accessible xianyu-vps is a different host and its HEG relay was left untouched",
-    "acceptance": "keep active until account-wide remaining budget and actual growth are verified; do not infer all-day success from local tests"
+    "legacyNodeRequestsPerMinute": 0,
+    "legacyNodeSource": "verified dedicated VPS DeepSeek; OS supervisor stopped, disabled and guarded",
+    "existingSsh": "two persistent key-based paths independently verified",
+    "acceptance": "active; complete UTC-day/account margin is still observing, future data not yet available"
   },
   "measuredResult": {
     "workspaceRowsPerMinuteBefore": [
@@ -253,8 +232,214 @@
     ],
     "productionIntervals": "2026-12-12T08:29:00Z through 08:32:00Z",
     "workspaceReadReductionPercentAt30Rows": 99.7,
-    "remainingCurrentDoReads": 224825,
-    "remainingCurrentWorkerRequests": 49695,
-    "goalStatus": "active; full UTC-day/account margin still being checked"
-  }
+    "remainingCurrentDoReads": 220025,
+    "remainingCurrentWorkerRequests": 46743,
+    "goalStatus": "active; full UTC-day/account margin observing",
+    "finalRelayRequestsPerMinute": 0,
+    "finalWorkspaceRowsPerMinute": 0,
+    "finalAccountsRowsPerMinute": 0
+  },
+  "finalSourceAttribution": {
+    "actor": "VPS DeepSeek dedicated automation",
+    "restartPolicy": "always",
+    "restartDelaySeconds": 10,
+    "restartCountBeforeStop": 230652,
+    "stoppedAt": "2026-12-12T09:55:00Z",
+    "finalService": {
+      "MainPID": 0,
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "ConditionResult": "no"
+    },
+    "accidentalStartBlocked": true,
+    "sourceTrace": "53 seconds: 5 unique GET state requests, each represented by edge and Workspace trace; actor matched saved dedicated VPS profile",
+    "afterStopMinutes": [
+      "2026-12-12T09:55:00Z",
+      "2026-12-12T09:56:00Z",
+      "2026-12-12T09:57:00Z"
+    ],
+    "afterStopRelayRequests": 0,
+    "afterStopWorkspaceRows": 0,
+    "afterStopAccountsRows": 0,
+    "afterStopTailSeconds": 54,
+    "afterStopTailEvents": 0
+  },
+  "persistentSsh": {
+    "dedicatedKeyInstalled": true,
+    "privateKeyOrPasswordPublished": false,
+    "independentPathsVerified": 2,
+    "freshHandshakesWithoutConnectionReuse": true,
+    "disconnectAndReconnectVerified": true,
+    "strictHostVerification": true,
+    "publicKeyOnlyBatchMode": true,
+    "sshAndTlsServicesEnabled": true,
+    "wholeHostRebootPerformed": false,
+    "interactiveLoginNeededForRoutineAccess": false
+  },
+  "additionalReleases": [
+    {
+      "service": "Relay",
+      "version": "edd4f2c3-f73a-4508-a7de-9718161419ef",
+      "at": "2026-12-12T09:25:31.356517Z",
+      "percentage": 100
+    },
+    {
+      "service": "GemiGo Pages",
+      "version": "01081d2e-7f10-4089-b278-4d4586992d56",
+      "at": "2026-12-12T09:09:52.25859Z",
+      "asset": "/assets/index-CMM_9LVD.js",
+      "sha256": "22d3548721ae74ea2295885a68ae327a72fc65abf55ac048575f4ad932079fc2",
+      "sameAsLocal": true
+    },
+    {
+      "service": "R2 gateway",
+      "version": "84a4f110-e2de-4643-b35b-f09273838375",
+      "at": "2026-12-12T09:10:17Z",
+      "percentage": 100
+    },
+    {
+      "service": "existing gemigo-docs asset host",
+      "version": "8f4d56cc-0eb1-447b-88dd-0f7569f2276d",
+      "at": "2026-12-12T09:08:50Z",
+      "percentage": 100
+    },
+    {
+      "service": "GemiGo API",
+      "version": "1a9f245b-81f8-41c6-bd62-8f2fce6cfc42",
+      "at": "2026-12-12T09:31:52.96717Z",
+      "percentage": 100
+    }
+  ],
+  "thumbnailProtection": {
+    "storageKeyVersion": 2,
+    "optimizedReadyTtlSeconds": 86400,
+    "legacyReadyTtlSeconds": 60,
+    "pending202Cached": false,
+    "boundedUrls": 512,
+    "concurrentChecksSingleFlight": true,
+    "fullChecksAndRegression": "passed",
+    "productionJsAdoption": "same bytes and v2 key confirmed"
+  },
+  "publicRuntime": {
+    "service": "existing gemigo-docs",
+    "newWorkerCreated": false,
+    "newPublicBucket": false,
+    "businessBindings": [],
+    "newWhitelistedRoutes": 3,
+    "newPublicAssets": 4,
+    "existingDocsAssetsRetained": 95,
+    "getHeadEtagBytesCorsAndTenantIsolation": "passed in production",
+    "newPaidSubscription": false
+  },
+  "exploreProtection": {
+    "table": "public_explore_aggregates",
+    "ttlSeconds": 300,
+    "maxKeys": 128,
+    "cachedData": "public totals and language names only",
+    "freshProjectAndAuthorizationReads": true,
+    "projectMutationInvalidation": "SQLite transaction-local triggers",
+    "aggregateAndCacheWrite": "one atomic SQL statement",
+    "migrationApplied": true,
+    "productionCacheHit": {
+      "served_by": "v3-prod",
+      "served_by_region": "APAC",
+      "served_by_colo": "KIX",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2099
+      },
+      "duration": 0.2099,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 48410624,
+      "rows_read": 1,
+      "rows_written": 0,
+      "total_attempts": 1
+    },
+    "localCatalogSize": 1200,
+    "repeatedPagesTested": 20,
+    "repeatedWarmAggregateRebuilds": 0,
+    "tests": "full check/typecheck, existing D1 scheduler/query tests, recommendation privacy and project creation/update regressions passed",
+    "cronAfterDeploy": "unchanged */2 * * * *; release API 100% despite unchanged-schedule 10072 error"
+  },
+  "productionHealthLatest": [
+    {
+      "path": "/",
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200,
+      "type": "application/json",
+      "keys": [
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "total": 1807,
+      "items": 50,
+      "languages": null
+    },
+    {
+      "path": "/api/v1/projects/explore",
+      "status": 200,
+      "type": "application/json",
+      "keys": [
+        "items",
+        "page",
+        "pageSize",
+        "total",
+        "availableLanguages",
+        "engagement"
+      ],
+      "total": 1475,
+      "items": 12,
+      "languages": [
+        "ar",
+        "de",
+        "en",
+        "es",
+        "fa",
+        "fr",
+        "ja",
+        "ko",
+        "th",
+        "uk",
+        "und",
+        "zh"
+      ]
+    },
+    {
+      "path": "/api/v1/projects/explore?languages=en",
+      "status": 200,
+      "type": "application/json",
+      "keys": [
+        "items",
+        "page",
+        "pageSize",
+        "total",
+        "availableLanguages",
+        "engagement"
+      ],
+      "total": 48,
+      "items": 12,
+      "languages": [
+        "ar",
+        "de",
+        "en",
+        "es",
+        "fa",
+        "fr",
+        "ja",
+        "ko",
+        "th",
+        "uk",
+        "und",
+        "zh"
+      ]
+    }
+  ]
 }

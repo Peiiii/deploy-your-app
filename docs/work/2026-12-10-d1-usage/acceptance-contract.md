@@ -47,3 +47,10 @@ WG-01本地验证：50张图五处并发引用仅50次HEAD；10次模拟页面�
 17:08复用目标的发布前核验：95个既有文档构建文件中84个与线上逐字节一致（包括SDK与包归档）；11个HTML差异为原有Cloudflare Web Analytics注入，首页正文与链接一致。既有gemigo-docs无业务bindings，保留docs.gemigo.io；仅加3条更精确资源路由。沿现有config与构建合入4文件并合并原headers，不创建Worker或更改套餐。
 
 缩略图缓存进一步按真实GET缓存寿命区分：优化WebP为86400秒，旧PNG为60秒；pending 202仍no-store。就绪HEAD公开同一Cache-Control，新客户端读取它；遇到旧服务no-store保守按60秒复验，session键v2隔离早期缓存。版本URL、就绪转移与图片更新检测保持。HTTP现存缩略图/旧PNG/占位图回归验证相应headers。
+
+
+### 18:03 当前阶段验收
+
+WG-01/WG-02：v2客户端和实际HEAD TTL均已生产发布并核字节。WG-04：现有gemigo-docs静态目标已全量发布，95份文档保留、4份运行时的真实GET/HEAD/304/headers/路由隔离通过。WG-03继续observing：VPS源已物理停，17:55–17:57完整分钟Relay0请求/0读；17:58账号D1约1.587M、DO4.780M、Workers53257，均未硬封，整日新数据尚待产生。
+
+新增WG-05公共Explore聚合保护passed：迁移0011、生产版本1a9f245b 100%、精确缓存语句实际1行读取；原分页/权限鲜读、项目变更trigger即时失效、原cron保持，真实D1与相关原业务回归通过。长期SSH双路径与无干扰机制为原目标必要维护能力，已在其owner记录和验收，不在本仓库保存凭据或复制规范全文。
