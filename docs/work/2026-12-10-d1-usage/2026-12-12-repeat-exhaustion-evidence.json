@@ -441,5 +441,45 @@
         "zh"
       ]
     }
-  ]
+  ],
+  "finalFunctionalProof": {
+    "at": "2026-12-12T10:05:14.033092+00:00",
+    "checks": [
+      {
+        "url": "https://gemigo.io/",
+        "status": 200,
+        "bytes": 19120,
+        "staticMarker": null
+      },
+      {
+        "url": "https://gemigo.io/api/v1/projects",
+        "status": 200,
+        "bytes": 64348,
+        "staticMarker": null
+      },
+      {
+        "url": "https://gemigo.io/api/v1/projects/explore",
+        "status": 200,
+        "bytes": 19336,
+        "staticMarker": null
+      },
+      {
+        "url": "https://docs.gemigo.io/",
+        "status": 200,
+        "bytes": 3232,
+        "staticMarker": null
+      },
+      {
+        "url": "https://assets.gemigo.app/runtime/tailwind-3.4.17.176e8946.js",
+        "status": 200,
+        "bytes": 407279,
+        "staticMarker": "static-assets"
+      },
+      {
+        "url": "https://collab.peiiii.com/api/state",
+        "status": 200,
+        "manualIdentity": true
+      }
+    ]
+  }
 }
