@@ -36,6 +36,7 @@ data
 .temp-out
 tmp
 .wrangler
+workers/public-runtime/.assets/
 .dev.vars
 
 # Desktop packaging outputs

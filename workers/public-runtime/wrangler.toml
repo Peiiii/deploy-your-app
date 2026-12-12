@@ -1,0 +1,20 @@
+name = "gemigo-public-runtime"
+account_id = "adb27b39051202962038992eeaf8f6bb"
+compatibility_date = "2025-12-02"
+workers_dev = false
+preview_urls = false
+
+# Exact public platform namespaces only; tenant app files and APIs stay on their existing Worker.
+routes = [
+  { pattern = "assets.gemigo.app/runtime/*", zone_name = "gemigo.app" },
+  { pattern = "assets.gemigo.app/__gemigo/google-fonts-runtime.v1.js", zone_name = "gemigo.app" },
+  { pattern = "*.gemigo.app/__gemigo/favicon-runtime.v1.js", zone_name = "gemigo.app" }
+]
+
+[build]
+command = "node server/node_modules/tsx/dist/cli.mjs scripts/build-public-runtime-assets.ts"
+
+[assets]
+directory = "./.assets"
+not_found_handling = "none"
+run_worker_first = false

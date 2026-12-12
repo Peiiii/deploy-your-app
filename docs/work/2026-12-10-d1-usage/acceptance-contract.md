@@ -30,3 +30,12 @@
 方案与Review：原useProjectThumbnail在图片onLoad后每次挂载都发HEAD/no-store，浏览器即使已有图像缓存也重复调用R2 Worker。沿原hook复用同URL的就绪状态，只有真实HEAD 200才缓存一天（与原优化缩略图浏览器缓存一致）；同URL在途请求单飞。状态保存在有512条上限的内存/sessionStorage，访问受限或损坏时降级；202、错误和不同版本URL均保持真实请求。HEAD仍no-store，避免把GET返回200的SVG占位图错当成已完成图片。只缓存公开图片的就绪状态，不缓存用户鉴权或业务数据。
 
 WG-01本地验证：50张图五处并发引用仅50次HEAD；10次模拟页面重载不再增加500次就绪检查；版本变更、24小时到期、202转200、网络失败与存储禁用/损坏回归通过。原thumbnail-performance、全仓check通过；WG-02生产上线与WG-03实际增长率继续核验。
+
+
+### WG-04 固定公共运行时从付费计量执行链退出
+
+缩略图去重已于16:45在gh-pages的Pages Production 4e65ce2b-1c73-4fea-b34b-15fe78bbf94d生效，首页实际采用index-C5c1hu4A.js。继续减少旧客户端也会发出的平台脚本请求：新增assets-only目标gemigo-public-runtime，只承接现有中央/runtime/*、中央字体runtime精确路径、各应用统一favicon runtime精确路径；应用HTML/上传文件/API/缩略图/字体代理/analytics仍在原网关。
+
+方案Review：无Worker业务脚本、R2/D1/Secrets绑定或新公共桶，只有4份原已公开的固定字节。Tailwind/许可证沿runtime-assets.json校验SHA256，字体/favicon从原TS常量生成，不复制业务源码。构建目录严格拒绝所有未批准文件和symlink。中央runtime不得因此在其它租户host开放；favicon本来就在所有应用同路径提供。apex跳转保持；unknown/private path维持404。官方静态资源模型免费且不受Worker请求日额计量，必须run_worker_first=false。恢复办法是删除新3条更精确路由回到原网关，原实现保留。
+
+验证门：4份GET逐字节、HEAD、ETag/304、CORS/nosniff/cache header、private/unknown404和非法文件发布拒绝；明确配置的路由优先级与其它租户隔离在线回查。未完成前不能把本地静态文件当作已经节省生产请求。

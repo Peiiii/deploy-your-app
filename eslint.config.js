@@ -13,6 +13,7 @@ export default defineConfig([
     'server/dist',
     'developer-docs/dist',
     'workers/**/dist',
+    'workers/public-runtime/.assets',
     'packages/**/dist',
     'data',
     'data/builds',
