@@ -95,6 +95,9 @@ export const PUBLIC_CANDIDATE_READY_SQL = `UPDATE public_explore_candidate_meta 
 
 export interface CandidateOptions { search?: string; category?: string; tag?: string; languages?: string[]; isExtensionSupported?: boolean }
 export function publicCandidateMatch(options: CandidateOptions): string | undefined {
+  // The und bucket includes most legacy projects. Its index postings cost more
+  // than a recent seek; retain the original path for this broad filter.
+  if (options.languages?.length === 1 && options.languages[0] === 'und' && !options.search && !options.category && !options.tag && typeof options.isExtensionSupported !== 'boolean') return undefined;
   const groups: string[] = [];
   const quoted = (word: string) => '"' + word + '"';
   for (const [value, lower] of [[options.search, true], [options.tag, false]] as const) {

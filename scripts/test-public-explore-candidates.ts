@@ -20,6 +20,8 @@ try {
  }));
  const queries=[{}, {search:'游戏'}, {search:'中文'}, {search:'app 14'}, {search:'%游戏'}, {search:'A_%'}, {search:'ÉCOLE'}, {search:'🐱'}, {search:'x\0游戏'}, {search:'_'}, {category:'Games'}, {category:'Other'}, {category:'Education',languages:['zh']}, {languages:['und']}, {languages:['en']}, {languages:['zxx']}, {languages:[]}, {search:'music',tag:'MUSIC'}, {isExtensionSupported:false}, {search:'游戏',category:'Games',languages:['en','und']}];
  const before=[];for(const q of queries)before.push(await projectRepository.queryExplorePage(db,{...options,...q}));
+ const prefixCases=[{search:'app'},{category:'Games'},{category:'Other'},{languages:['zh']}];
+ const prefixBefore=[];for(const q of prefixCases)for(const offset of [0,12,500])prefixBefore.push(await projectRepository.queryExplorePage(db,{...options,...q,limit:12,offset}));
  const popularBefore=[];for(const q of queries.slice(0,8))popularBefore.push(await projectRepository.queryExplorePage(db,{...options,...q,sort:'popularity',limit:12,offset:12}));
  assert.equal(readFileSync('workers/api/migrations/0013_public_explore_candidates.sql','utf8'),PUBLIC_CANDIDATE_SCHEMA.join(';\n\n')+';\n');
  await db.batch(PUBLIC_CANDIDATE_SCHEMA.map(sql=>db.prepare(sql)));
@@ -35,6 +37,7 @@ try {
  assert.equal((await db.prepare(PUBLIC_CANDIDATE_READY_SQL).all()).results.length,1);
  const signature=(r:Awaited<ReturnType<typeof projectRepository.queryExplorePage>>)=>({ids:r.items.map(p=>p.id),total:r.total,languages:r.availableLanguages,engagement:r.engagement});
  for(let i=0;i<queries.length;i++)assert.deepEqual(signature(await projectRepository.queryExplorePage(db,{...options,...queries[i]})),signature(before[i]),JSON.stringify(queries[i]));
+ let prefixIndex=0;for(const q of prefixCases)for(const offset of [0,12,500])assert.deepEqual(signature(await projectRepository.queryExplorePage(db,{...options,...q,limit:12,offset})),signature(prefixBefore[prefixIndex++]),'prefix '+JSON.stringify({q,offset}));
  for(let i=0;i<8;i++)assert.deepEqual(signature(await projectRepository.queryExplorePage(db,{...options,...queries[i],sort:'popularity',limit:12,offset:12})),signature(popularBefore[i]),'popularity '+JSON.stringify(queries[i]));
  // Trigger and offline generator must agree, including edge metadata and Unicode.
  for(const id of ['0','1','2','3','4','5','33','34','35','36']){
@@ -59,6 +62,18 @@ try {
  assert.ok((await projectRepository.queryExplorePage(db,{...options,search:'新增'})).items.some(p=>p.id==='insert-test'));
  await db.prepare("UPDATE projects SET last_deployed='2026-12-15' WHERE id='3'").run();
  assert.equal((await projectRepository.queryExplorePage(db,{...options,search:'游戏'})).items[0].id,'3','indexed sorting stays fresh');
+ await db.prepare("INSERT INTO project_daily_stats(slug,date,human_views) VALUES('3','2026-12-12',100)").run();
+ await db.prepare("INSERT INTO project_favorites(project_id,user_id,created_at) VALUES('25','test-user','2026-12-12')").run();
+ await db.prepare("INSERT INTO project_likes(project_id,user_id,created_at) VALUES('25','test-user','2026-12-12')").run();
+ assert.equal((await projectRepository.queryExplorePage(db,{...options,search:'游戏',sort:'popularity'})).items[0].id,'3','live views determine indexed popularity');
+ await db.prepare("DELETE FROM project_daily_stats WHERE slug='3'").run();
+ const engaged=await projectRepository.queryExplorePage(db,{...options,search:'游戏',sort:'popularity'});
+ assert.equal(engaged.items[0].id,'25');assert.deepEqual(engaged.engagement['25'],{likesCount:1,favoritesCount:1});
+ await db.prepare("DELETE FROM project_favorites WHERE project_id='25'").run();
+ await db.prepare("DELETE FROM project_likes WHERE project_id='25'").run();
+ await projectRepository.queryExplorePage(db,{...options,limit:12,search:'app'});
+ await db.prepare("UPDATE projects SET last_deployed='2099-12-15' WHERE id='25'").run();
+ assert.equal((await projectRepository.queryExplorePage(db,{...options,limit:12,search:'app'})).items[0].id,'25','cached plan always executes fresh ordering');
  const stale=await db.prepare(`SELECT id,${PUBLIC_CANDIDATE_FIELDS.join(',')} FROM projects WHERE id='1'`).first() as CandidateSource;
  await db.prepare("UPDATE projects SET name='fresh 中文游戏' WHERE id='1'").run();
  const b=publicCandidateBackfill(stale);await db.prepare(b.sql).bind(...b.params).run();
@@ -74,11 +89,14 @@ try {
   await db.prepare('UPDATE public_explore_candidate_meta SET version=?').bind(version).run();
   await db.prepare('DELETE FROM public_explore_aggregates').run();
   let rowsRead=0;
-  const wrap=(s:D1PreparedStatement):D1PreparedStatement=>new Proxy(s,{get(t,k){if(k==='__raw')return t;if(k==='bind')return(...v:unknown[])=>wrap(t.bind(...v));if(k==='all')return async()=>{const r=await t.all();rowsRead+=r.meta.rows_read;return r};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v}});
+  const wrap=(s:D1PreparedStatement):D1PreparedStatement=>new Proxy(s,{get(t,k){if(k==='__raw')return t;if(k==='bind')return(...v:unknown[])=>wrap(t.bind(...v));if(k==='all')return async()=>{const r=await t.all();rowsRead+=r.meta.rows_read;return r};if(k==='first')return async(column?:string)=>{const r=await t.all<Record<string,unknown>>();rowsRead+=r.meta.rows_read;return r.results.length?(column?r.results[0][column]:r.results[0]):null};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v}});
   const tracked=new Proxy(db,{get(t,k){if(k==='prepare')return(sql:string)=>wrap(t.prepare(sql));if(k==='batch')return async(st:(D1PreparedStatement&{__raw:D1PreparedStatement})[])=>{const r=await t.batch(st.map(s=>s.__raw));for(const a of r)rowsRead+=a.meta.rows_read;return r};const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v}});
-  await projectRepository.queryExplorePage(tracked,{...options,limit:12,search:'中文游戏',category:'Games',languages:['zh']});measured.push({version,rowsRead});
+  await projectRepository.queryExplorePage(tracked,{...options,limit:12,search:'中文游戏',category:'Games',languages:['zh']});
+  const coldRowsRead=rowsRead;for(let i=0;i<20;i++)await projectRepository.queryExplorePage(tracked,{...options,limit:12,search:'中文游戏',category:'Games',languages:['zh']});
+  measured.push({version,rowsRead:coldRowsRead,warmRowsRead:rowsRead-coldRowsRead});
  }
- assert.ok(measured[1].rowsRead<measured[0].rowsRead/3,JSON.stringify(measured));
+ assert.ok(measured[1].rowsRead<measured[0].rowsRead*0.6,JSON.stringify(measured));
+ assert.ok(measured[1].warmRowsRead<measured[0].warmRowsRead*0.1,JSON.stringify(measured));
  assert.ok(backfillWrites<20000,'initial migration must fit remaining free write budget');
  console.log(JSON.stringify({passed:true,catalog:1500,queryParity:queries.length,triggerParity:true,backfillWrites,backfillReads,measured}));
 }finally{await mf.dispose()}

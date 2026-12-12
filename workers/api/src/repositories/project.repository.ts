@@ -16,7 +16,7 @@ import {
 
 import { engagementRepository } from './engagement.repository';
 import { analyticsRepository } from './analytics.repository';
-import { PUBLIC_EXPLORE_AGGREGATE_SCHEMA, publicExploreAggregate } from './public-explore-aggregates';
+import { PUBLIC_EXPLORE_AGGREGATE_SCHEMA, publicExploreAggregate, publicExplorePageWithPlan } from './public-explore-aggregates';
 import { LIVE_SLUG_INDEX_SQL, occupiedSlugQuery } from './project-slug-budget';
 import { publicCandidateMatch, publicCandidateReady, publicCandidatePredicate } from './public-explore-candidates';
 
@@ -200,16 +200,24 @@ class ProjectRepository {
       catalogFilters.where.push(publicCandidatePredicate('projects.id'));
       catalogFilters.params.push(catalogMatch);
     }
+    const pageProjection = `SELECT p.*,
+        (SELECT COUNT(*) FROM project_likes WHERE project_id = p.id) AS explore_likes,
+        (SELECT COUNT(*) FROM project_favorites WHERE project_id = p.id) AS explore_favorites
+        ${viewsSql}`;
+    const originalPage = {
+      sql: `${pageProjection} FROM projects p ${popular ? '' : 'INDEXED BY idx_projects_explore_recent'}
+        WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
+      params: [...(popular ? [options.fromDateInclusive] : []),...params,options.limit,options.offset],
+    };
+    const candidatePage = indexed && match ? {
+      sql: `${pageProjection} FROM projects p INDEXED BY sqlite_autoindex_projects_1
+        WHERE ${pageWhereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
+      params: [...(popular ? [options.fromDateInclusive] : []),...filteredParams,options.limit,options.offset],
+    } : undefined;
     const [count, page, languageRows] = await Promise.all([
       publicExploreAggregate<{ total: number }>(db,
         `SELECT json_object('total',COUNT(*)) AS payload FROM projects ${indexed && match ? 'INDEXED BY sqlite_autoindex_projects_1' : ''} WHERE ${countWhereSql}`, filteredParams),
-      db.prepare(`SELECT p.*,
-        (SELECT COUNT(*) FROM project_likes WHERE project_id = p.id) AS explore_likes,
-        (SELECT COUNT(*) FROM project_favorites WHERE project_id = p.id) AS explore_favorites
-        ${viewsSql}
-        FROM projects p ${indexed && match ? 'INDEXED BY sqlite_autoindex_projects_1' : popular ? '' : 'INDEXED BY idx_projects_explore_recent'} WHERE ${pageWhereSql}
-        ORDER BY ${orderSql} LIMIT ? OFFSET ?`)
-        .bind(...(popular ? [options.fromDateInclusive] : []), ...filteredParams, options.limit, options.offset).all<ProjectRow>(),
+      publicExplorePageWithPlan<ProjectRow>(db,originalPage,candidatePage),
       publicExploreAggregate<{ languages: string[] }>(db, `SELECT json_object('languages',json_group_array(language)) AS payload
         FROM (SELECT DISTINCT COALESCE(lang.value, 'und') AS language
         FROM projects ${indexed && catalogMatch ? 'INDEXED BY sqlite_autoindex_projects_1' : ''} LEFT JOIN json_each(json_extract(app_language, '$.languages')) AS lang
