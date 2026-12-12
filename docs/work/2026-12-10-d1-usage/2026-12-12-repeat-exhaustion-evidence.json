@@ -213,8 +213,8 @@
     ],
     "productionIntervals": "2026-12-12T08:29:00Z through 08:32:00Z",
     "workspaceReadReductionPercentAt30Rows": 99.7,
-    "remainingCurrentDoReads": 220025,
-    "remainingCurrentWorkerRequests": 46743,
+    "remainingCurrentDoReads": 219909,
+    "remainingCurrentWorkerRequests": 46546,
     "goalStatus": "active; full UTC-day/account margin observing",
     "finalRelayRequestsPerMinute": 0,
     "finalWorkspaceRowsPerMinute": 0,
@@ -816,6 +816,7 @@
     "resultOwner": "current incident directory after terminal verification",
     "liveFile": "/tmp/codex-cf-budget-live-20261212/full-day-verifier-job.json",
     "resultFile": "/tmp/codex-cf-budget-live-20261212/full-day-verifier-result.json",
-    "limitations": "process is tied to the current active goal and local machine; state file alone is not liveness evidence; no separate scheduler created"
+    "limitations": "process is tied to the current active goal and local machine; state file alone is not liveness evidence; no separate scheduler created",
+    "confirmedAt": "2026-12-12T10:17:32Z"
   }
 }
