@@ -18,6 +18,7 @@ import { engagementRepository } from './engagement.repository';
 import { analyticsRepository } from './analytics.repository';
 import { PUBLIC_EXPLORE_AGGREGATE_SCHEMA, publicExploreAggregate } from './public-explore-aggregates';
 import { LIVE_SLUG_INDEX_SQL, occupiedSlugQuery } from './project-slug-budget';
+import { publicCandidateMatch, publicCandidateReady, publicCandidatePredicate } from './public-explore-candidates';
 
 type ProjectRow = Record<string, unknown>;
 
@@ -56,7 +57,7 @@ export interface ProjectQueryOptions {
   offset?: number;
 }
 
-function projectFilters(options: Omit<ProjectQueryOptions, 'sort'>): { where: string[]; params: unknown[] } {
+export function projectFilters(options: Omit<ProjectQueryOptions, 'sort'>): { where: string[]; params: unknown[] } {
   const where: string[] = [];
   const params: unknown[] = [];
 
@@ -180,7 +181,13 @@ class ProjectRepository {
       ...(options.sort === 'popularity' ? [analyticsRepository.ensureSchema(db)] : []),
     ]);
     const { where, params } = projectFilters({ ...options, onlyPublic: true });
+    const match = publicCandidateMatch(options);
+    const catalogMatch = publicCandidateMatch({ ...options, languages: undefined });
+    const indexed = (match || catalogMatch) ? await publicCandidateReady(db) : false;
     const whereSql = where.join(' AND ');
+    const countWhereSql = whereSql + (indexed && match ? ' AND ' + publicCandidatePredicate('projects.id') : '');
+    const pageWhereSql = whereSql + (indexed && match ? ' AND ' + publicCandidatePredicate('p.id') : '');
+    const filteredParams = indexed && match ? [...params, match] : params;
     const popular = options.sort === 'popularity';
     const viewsSql = popular
       ? `, COALESCE((SELECT SUM(human_views) FROM project_daily_stats
@@ -189,19 +196,23 @@ class ProjectRepository {
     const orderSql = `${popular ? 'explore_views DESC, explore_favorites DESC, explore_likes DESC, ' : ''}
       julianday(last_deployed) DESC, last_deployed DESC, id ASC`;
     const catalogFilters = projectFilters({ ...options, languages: undefined, onlyPublic: true });
+    if (indexed && catalogMatch) {
+      catalogFilters.where.push(publicCandidatePredicate('projects.id'));
+      catalogFilters.params.push(catalogMatch);
+    }
     const [count, page, languageRows] = await Promise.all([
       publicExploreAggregate<{ total: number }>(db,
-        `SELECT json_object('total',COUNT(*)) AS payload FROM projects WHERE ${whereSql}`, params),
+        `SELECT json_object('total',COUNT(*)) AS payload FROM projects ${indexed && match ? 'INDEXED BY sqlite_autoindex_projects_1' : ''} WHERE ${countWhereSql}`, filteredParams),
       db.prepare(`SELECT p.*,
         (SELECT COUNT(*) FROM project_likes WHERE project_id = p.id) AS explore_likes,
         (SELECT COUNT(*) FROM project_favorites WHERE project_id = p.id) AS explore_favorites
         ${viewsSql}
-        FROM projects p ${popular ? '' : 'INDEXED BY idx_projects_explore_recent'} WHERE ${whereSql}
+        FROM projects p ${indexed && match ? 'INDEXED BY sqlite_autoindex_projects_1' : popular ? '' : 'INDEXED BY idx_projects_explore_recent'} WHERE ${pageWhereSql}
         ORDER BY ${orderSql} LIMIT ? OFFSET ?`)
-        .bind(...(popular ? [options.fromDateInclusive] : []), ...params, options.limit, options.offset).all<ProjectRow>(),
+        .bind(...(popular ? [options.fromDateInclusive] : []), ...filteredParams, options.limit, options.offset).all<ProjectRow>(),
       publicExploreAggregate<{ languages: string[] }>(db, `SELECT json_object('languages',json_group_array(language)) AS payload
         FROM (SELECT DISTINCT COALESCE(lang.value, 'und') AS language
-        FROM projects LEFT JOIN json_each(json_extract(app_language, '$.languages')) AS lang
+        FROM projects ${indexed && catalogMatch ? 'INDEXED BY sqlite_autoindex_projects_1' : ''} LEFT JOIN json_each(json_extract(app_language, '$.languages')) AS lang
         WHERE ${catalogFilters.where.join(' AND ')} ORDER BY language)`, catalogFilters.params),
     ]);
     const rows = (page.results ?? []) as ProjectRow[];
