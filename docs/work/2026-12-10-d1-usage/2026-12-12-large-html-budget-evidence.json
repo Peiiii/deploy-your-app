@@ -75,5 +75,16 @@
     "wholeUtcDay": "observing",
     "preMeteringScannerBlockApplied": false,
     "naturalTrafficDeclineAttributedToFix": false
+  },
+  "postReleaseWindow": {
+    "from": "2026-12-12T13:02:15Z",
+    "queriedAt": "2026-12-12T13:22:12.771620+00:00",
+    "observedGatewayRequests": 104,
+    "errors": 0,
+    "exceededResourceRequests": 0,
+    "successCpuMs": {
+      "p50": 2.246,
+      "p99": 9.25
+    }
   }
 }
