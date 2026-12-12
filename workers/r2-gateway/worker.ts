@@ -535,7 +535,8 @@ export default {
     headers.set('server-timing', `gemigo;dur=${(performance.now() - started).toFixed(1)}`);
     if (headers.get('content-type')?.includes('text/html')) {
       const etag = headers.get('etag');
-      if (etag) headers.set('etag', `W/${etag.replace(/^W\//, '').replace(/"$/, `-hosting-${runtimeAssets.tailwind.sha256.slice(0, 8)}-favicon-v2-fonts-v3${analyticsEnabled ? "-analytics-v2" : ""}"`)}`);
+      const deliveryPolicy = `hosting-${runtimeAssets.tailwind.sha256.slice(0, 8)}-favicon-v2-fonts-v3${analyticsEnabled ? '-analytics-v2' : ''}`;
+      if (etag) headers.set('etag', `W/${etag.replace(/^W\//, '').replace(/"$/, `-${deliveryPolicy}"`)}`);
       headers.delete('content-length');
       // A HEAD or matching browser validator needs no document transformation.
       // Avoid buffering/parsing HTML only to discard it for a 304 response.
@@ -547,7 +548,7 @@ export default {
       // Cache that projection once, including for arbitrary fallback requests.
       const largeDocument = Number(result.response.headers.get('content-length')) > MAX_DOCUMENT_BYTES;
       const documentKey = largeDocument ? siteCacheKey(url, 'large-document-v1', JSON.stringify([
-        result.key, headers.get('etag'), analyticsEnabled,
+        result.key, headers.get('etag'), deliveryPolicy,
       ])) : undefined;
       const cachedDocument = documentKey && !bypass ? await readSiteCache(documentKey) : undefined;
       if (cachedDocument) {

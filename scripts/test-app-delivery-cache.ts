@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import gatewayModule from '../workers/r2-gateway/worker';
+
+const runtimeAssets = createRequire(import.meta.url)('../workers/r2-gateway/runtime-assets.json');
 
 const gateway = gatewayModule.default;
 const releaseA = 'apps/demo/releases/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -49,7 +52,7 @@ const env = { APPS_ROOT_DOMAIN: 'gemigo.app', ASSETS: {
     return text === undefined ? null : {
       body: new Response(text).body,
       size: new TextEncoder().encode(text).byteLength,
-      httpEtag: `"${createHash('sha256').update(text).digest('hex')}"`,
+      httpEtag: key.includes('/no-etag/') ? undefined : `"${createHash('sha256').update(text).digest('hex')}"`,
       writeHttpMetadata(headers: Headers) {
         headers.set('content-type', key.endsWith('.html') ? 'text/html' : 'application/javascript');
         headers.set('cache-control', 'public, max-age=31536000, immutable');
@@ -164,6 +167,16 @@ try {
   objects.set('apps/large-other/current/index.html', largeHtml.replace('<title>large</title>', '<title>legacy changed</title>'));
   now += 5001;
   assert.ok((await request('/', {}, 'GET', 'large-other')).body.includes('<title>legacy changed</title>'));
+  objects.set('apps/no-etag/current/index.html', largeHtml);
+  assert.equal((await request('/', {}, 'GET', 'no-etag')).response.headers.has('etag'), false);
+  assert.equal((await request('/', {}, 'GET', 'no-etag')).response.headers.get('x-gemigo-document-cache'), 'HIT');
+  const originalHash = runtimeAssets.tailwind.sha256;
+  try {
+    runtimeAssets.tailwind.sha256 = 'new-runtime-policy';
+    htmlRewrites = 0;
+    assert.equal((await request('/', {}, 'GET', 'no-etag')).response.headers.get('x-gemigo-document-cache'), 'MISS');
+    assert.equal(htmlRewrites, 1, 'runtime changes invalidate projections even when a production object has no ETag');
+  } finally { runtimeAssets.tailwind.sha256 = originalHash; }
 
   for (const pointer of ['bad json', JSON.stringify({ prefix: 'apps/other/current' }), 'null']) {
     objects.set('apps/broken/deployment.json', pointer);
