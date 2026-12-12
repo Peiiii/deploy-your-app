@@ -47,11 +47,12 @@ try {
   invalidateFeatures();const loadsBefore=partLoads;
   await Promise.all(Array.from({length:10},()=>features(tracked,'shared-profile')));assert.equal(partLoads-loadsBefore,1,'concurrent cold callers share one persisted read');
   await db.prepare("UPDATE explore_rec_features SET vector='fresh',retry_at=123 WHERE project_id='f0'").run();
-  const changed=await features(db,'shared-profile');assert.equal(changed[0].vector,'fresh');assert.equal(changed[0].retry_at,123,'another isolate mutation invalidates warm memory immediately');
+  const beforeBuilds=sourceReads;
+  const [changed]=await Promise.all(Array.from({length:10},()=>features(tracked,'shared-profile')));assert.equal(sourceReads-beforeBuilds,1,'concurrent readers rebuild the invalidated snapshot only once');assert.equal(changed[0].vector,'fresh');assert.equal(changed[0].retry_at,123,'another isolate mutation invalidates warm memory immediately');
   await db.prepare("DELETE FROM explore_rec_features WHERE project_id='f0'").run();assert.equal((await features(db,'shared-profile')).length,1499);
   const other=await mf.getD1Database('OTHER');await other.exec('CREATE TABLE explore_rec_features(project_id TEXT PRIMARY KEY,revision TEXT NOT NULL,model TEXT NOT NULL,content TEXT NOT NULL,vector TEXT,retry_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)');
   assert.deepEqual(await features(other,'shared-profile'),[],'same caller key cannot share data across databases');
   await other.prepare("INSERT INTO explore_rec_features VALUES('other','r','model','Other data',NULL,0,1)").run();assert.equal((await features(other,'shared-profile'))[0].project_id,'other');
   assert.equal(readFileSync('workers/api/migrations/0012_hot_read_budget.sql','utf8'),[LIVE_SLUG_INDEX_SQL,...FEATURE_SNAPSHOT_SCHEMA].join(';\n\n')+';\n');
-  console.log(JSON.stringify({passed:true,unrelatedSlugs:1200,emptySlugRows:empty.meta.rows_read,features:1500,persistedParts:parts.n,coldReads:10,coldRowsRead:measuredColdRows,wholeFeatureReloads:sourceReads,invalidation:'update/delete/insert, empty catalogs and separate DB epochs'}));
+  console.log(JSON.stringify({passed:true,unrelatedSlugs:1200,emptySlugRows:empty.meta.rows_read,features:1500,persistedParts:parts.n,coldReads:10,coldRowsRead:measuredColdRows,wholeFeatureReloadsDuringColdReuse:0,rebuildsAfterMutation:sourceReads,invalidation:'update/delete/insert, empty catalogs and separate DB epochs'}));
 } finally {await mf.dispose();}
