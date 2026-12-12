@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { checkThumbnailReadiness } from '../utils/thumbnail-readiness';
 
 const POLL_DELAYS_MS = [2500, 5000, 10000, 20000, ...Array(10).fill(60000)] as const;
 const CENTRAL_THUMBNAIL_PREFIX = 'https://assets.gemigo.app/thumbnails/';
@@ -18,10 +19,10 @@ export const useProjectThumbnail = (url: string | undefined, active = true) => {
 
     const checkReady = async (attempt: number, wasPending: boolean): Promise<void> => {
       try {
-        const response = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        const status = await checkThumbnailReadiness(url);
         if (cancelled) return;
 
-        if (response.status === 200) {
+        if (status === 200) {
           if (wasPending) {
             setLoaded(false);
             setRevision(Date.now());
@@ -29,7 +30,7 @@ export const useProjectThumbnail = (url: string | undefined, active = true) => {
           return;
         }
 
-        if (response.status === 202 && attempt < POLL_DELAYS_MS.length) {
+        if (status === 202 && attempt < POLL_DELAYS_MS.length) {
           timer = setTimeout(() => {
             void checkReady(attempt + 1, true);
           }, POLL_DELAYS_MS[attempt]);

@@ -2,7 +2,7 @@
 
 - contract-id: D1-20261210；parent-goal: 定位账号 D1 消耗，消除确认的无效扫描并上线验证。
 - 来源：2026-12-10 用户“D1 的免费额度又超标了……看一下谁在消耗……赶紧解决”。用户已确认 Cloudflare，16:00追加DO超限与网站故障；实际HTTP已明确D1日读取额度硬限。
-- flow=bugfix；risk=L4；scope-revision=2；retrospective_state=completed。
+- flow=bugfix；risk=L4；scope-revision=3；retrospective_state=pending。
 - 授权：沿本仓库 AGENTS 的全托管 origin/master 与生产发布合同；保留无关 WIP，不购买套餐，不删除业务数据。
 
 | ID | Required | Status | 验收与证据 |
@@ -21,3 +21,12 @@
 ## 2026-12-10 16:00追加的有效约定
 
 用户选择：保持免费，先修首页和降耗，数据库等北京时间明日08:00重置。此为明确边界修订，不升级付费。首页与DO降耗交付，不宣称依赖D1的登录/广场/部署已经恢复；重置后完整链路尚未验证。
+
+
+## 2026-12-12 16:45 账号请求预算继续返工
+
+父目标是当前聊天的Cloudflare共享免费额度修复，保持active。DO跨重启版已在线实测Workspace约30行/分钟，但Workers近期外推仍可能跨过100000次，因此不能只验收DO。新增WG-01：消除已就绪缩略图在切页/重载后的重复HEAD，不改变202占位图的完成检测；WG-02：实际生产分支发布与线上新JS采用；WG-03：继续以账号各产品分钟增量与日余额核验，不把测试请求数当作实际全账号结果。
+
+方案与Review：原useProjectThumbnail在图片onLoad后每次挂载都发HEAD/no-store，浏览器即使已有图像缓存也重复调用R2 Worker。沿原hook复用同URL的就绪状态，只有真实HEAD 200才缓存一天（与原优化缩略图浏览器缓存一致）；同URL在途请求单飞。状态保存在有512条上限的内存/sessionStorage，访问受限或损坏时降级；202、错误和不同版本URL均保持真实请求。HEAD仍no-store，避免把GET返回200的SVG占位图错当成已完成图片。只缓存公开图片的就绪状态，不缓存用户鉴权或业务数据。
+
+WG-01本地验证：50张图五处并发引用仅50次HEAD；10次模拟页面重载不再增加500次就绪检查；版本变更、24小时到期、202转200、网络失败与存储禁用/损坏回归通过。原thumbnail-performance、全仓check通过；WG-02生产上线与WG-03实际增长率继续核验。
