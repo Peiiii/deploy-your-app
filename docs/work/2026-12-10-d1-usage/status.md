@@ -20,11 +20,15 @@
 
 网关有2549次exceededResources，全部集中在UTC12-10 02:00；当前UTC12-11未观测到同类失败，不能把历史CPU突发直接说成此次告警原因。审查发现HEAD及匹配ETag的304原来先读取/解析完整HTML再丢弃，已提前返回。源eebf379推送，生产7ffcbd39-36a2-4d7e-97ba-ef60b6bd40a8于01:31:33全量上线。缓存/租户隔离/ETag/HEAD原回归、真实Worker HTML重写与定向lint通过；生产应用HEAD200，未改源文件或CSP。
 
-### 原处已生效但Git同步受阻：内容库清理
+### 2026-12-12 14:10 内容库清理已推送并同步主目录
 
 原owner `ai-content-studio/apps/content-workbench/cloud/mirror-retention.ts`：删除帖子chunk改为PK前缀范围+固定后缀长度，不再substr全表扫描；同cutoff/generation只清一次，帖子最多50项、旧generation最多500行；观察清理最多500行/日期并保留历史最新，重复调用LIMIT 0。测试覆盖现存数据、事务/保留边界、PK查询计划、日内重试和跨日续清，5项通过。本次没有在已超额的远端执行清理或全表计数。
 
-源文件及原有测试在进入时就是未跟踪的其它工作产物；主目录有739项tracked WIP，分支本地2提交、远端226提交分叉。只在原处修改此次必要语句，未覆盖/重置/提交其它人的WIP，不能把整个未提交实现夹入本次push。定向补丁/原始备份保存在该仓库`.local/repairs/2026-12-12-worker-budget/`；本地执行者立即使用新代码，尚未声称远端源码已同步。该同步限制是交付缺口。
+用户再次明确要求推送后，已完成安全隔离、最小接入与普通推送：`Peiiii/ai-content-studio` 的 `origin/main` 提交 `1fee4556555a9568f15bde6b0ef7e32b4ff4c218`。本次4文件包含清理owner、同步调用和两份相关测试；移除同步末尾无界旧generation删除，改由有预算的清理路径承担。主目录实际检出main，fresh fetch后与origin/main为0/0，并在主目录通过17项同步/清理/增量测试与cloud类型检查。此源码是本地同步执行器，未为Git推送触发额外D1全量同步或清理。
+
+原739项tracked WIP、31557个未跟踪文件及原暂存状态，已完整恢复至本机 `/Users/peiwang/.codex/worktrees/content-wip-backup/ai-content-studio`（分支 `codex/preserve-content-wip-20261212`）；原本地2提交也由该分支保留。暂存树与备份一致、31557个未跟踪blob逐一SHA1核验通过；6个已暂存删除又在工作树重建的文件同时保留。原始快照stash为 `e517990a47fafa62224657cb7239ac41a413586b`，未删除。与新主线同路径的270个未跟踪文件另留在主目录`.local/repairs/2026-12-12-worker-budget/pre-integration-collisions/`。原只读数据目录权限已恢复；未把未经审查的旧WIP重放覆盖231余个新主线提交。
+
+本次纠正：大量WIP与主线分叉要求先保全、隔离并完成最小依赖接入，不能直接作为授权提交推送的终点。此处保留原备份路径与校验证据，后续原工作从恢复工作区接续；不要删除stash或备份，直至原WIP完成审查整合。
 
 机制复盘：原查询/调度owner加入真正的预算约束，验收同时看账号分产品UTC总量与实际使用场景。`pending-real-use`：完整UTC日实际用量与08:00重置后功能仍待真实复验；没有创建或假装后台监控，没有新增付款。GemiGo首页/Relay静态首页当前200，不能因此称依赖已停服数据库的全部功能恢复。
 
