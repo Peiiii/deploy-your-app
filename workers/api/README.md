@@ -131,7 +131,13 @@ cd workers/api
 pnpm exec wrangler d1 execute gemigo-projects --remote --file migrations/0010_d1_scan_budget.sql
 ```
 
-This migration only adds indexes and can be rerun. Runtime schema bootstrap also
+Also apply `migrations/0011_public_explore_aggregates.sql` before the current
+Worker release. It adds a bounded cache of public Explore counts/language names
+and transaction-local project invalidation triggers. Lists and authorization are
+always read fresh; the aggregate rows survive cold starts, expire after five
+minutes and are capped at 128. Neither migration deletes business records.
+
+The index migration can be rerun. Runtime schema bootstrap also
 creates the deployment, pending-storage and legacy-timestamp repair indexes.
 The two-minute cron retains deployment recovery, points and notifications.
 Recommendation indexing, language detection and description translation backfills

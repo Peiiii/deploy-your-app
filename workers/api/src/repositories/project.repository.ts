@@ -16,6 +16,7 @@ import {
 
 import { engagementRepository } from './engagement.repository';
 import { analyticsRepository } from './analytics.repository';
+import { PUBLIC_EXPLORE_AGGREGATE_SCHEMA, publicExploreAggregate } from './public-explore-aggregates';
 
 type ProjectRow = Record<string, unknown>;
 
@@ -187,18 +188,20 @@ class ProjectRepository {
     const orderSql = `${popular ? 'explore_views DESC, explore_favorites DESC, explore_likes DESC, ' : ''}
       julianday(last_deployed) DESC, last_deployed DESC, id ASC`;
     const catalogFilters = projectFilters({ ...options, languages: undefined, onlyPublic: true });
-    const [count, page, languageRows] = await db.batch<ProjectRow>([
-      db.prepare(`SELECT COUNT(*) AS total FROM projects WHERE ${whereSql}`).bind(...params),
+    const [count, page, languageRows] = await Promise.all([
+      publicExploreAggregate<{ total: number }>(db,
+        `SELECT json_object('total',COUNT(*)) AS payload FROM projects WHERE ${whereSql}`, params),
       db.prepare(`SELECT p.*,
         (SELECT COUNT(*) FROM project_likes WHERE project_id = p.id) AS explore_likes,
         (SELECT COUNT(*) FROM project_favorites WHERE project_id = p.id) AS explore_favorites
         ${viewsSql}
         FROM projects p ${popular ? '' : 'INDEXED BY idx_projects_explore_recent'} WHERE ${whereSql}
         ORDER BY ${orderSql} LIMIT ? OFFSET ?`)
-        .bind(...(popular ? [options.fromDateInclusive] : []), ...params, options.limit, options.offset),
-      db.prepare(`SELECT DISTINCT COALESCE(lang.value, 'und') AS language
+        .bind(...(popular ? [options.fromDateInclusive] : []), ...params, options.limit, options.offset).all<ProjectRow>(),
+      publicExploreAggregate<{ languages: string[] }>(db, `SELECT json_object('languages',json_group_array(language)) AS payload
+        FROM (SELECT DISTINCT COALESCE(lang.value, 'und') AS language
         FROM projects LEFT JOIN json_each(json_extract(app_language, '$.languages')) AS lang
-        WHERE ${catalogFilters.where.join(' AND ')} ORDER BY language`).bind(...catalogFilters.params),
+        WHERE ${catalogFilters.where.join(' AND ')} ORDER BY language)`, catalogFilters.params),
     ]);
     const rows = (page.results ?? []) as ProjectRow[];
     const engagement: Record<string, { likesCount: number; favoritesCount: number }> = {};
@@ -210,8 +213,8 @@ class ProjectRepository {
     }
     return {
       items: rows.map((row) => this.mapRowToProject(row)),
-      total: Number(count.results?.[0]?.total ?? 0),
-      availableLanguages: (languageRows.results ?? []).map(row => String(row.language)),
+      total: Number(count.total),
+      availableLanguages: languageRows.languages,
       engagement,
     };
   }
@@ -403,6 +406,7 @@ class ProjectRepository {
       )
       .run();
 
+    await db.batch(PUBLIC_EXPLORE_AGGREGATE_SCHEMA.map(sql => db.prepare(sql)));
     schemaEnsured = true;
   }
 
