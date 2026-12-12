@@ -17,6 +17,7 @@ import {
 import { engagementRepository } from './engagement.repository';
 import { analyticsRepository } from './analytics.repository';
 import { PUBLIC_EXPLORE_AGGREGATE_SCHEMA, publicExploreAggregate } from './public-explore-aggregates';
+import { LIVE_SLUG_INDEX_SQL, occupiedSlugQuery } from './project-slug-budget';
 
 type ProjectRow = Record<string, unknown>;
 
@@ -406,7 +407,7 @@ class ProjectRepository {
       )
       .run();
 
-    await db.batch(PUBLIC_EXPLORE_AGGREGATE_SCHEMA.map(sql => db.prepare(sql)));
+    await db.batch([...PUBLIC_EXPLORE_AGGREGATE_SCHEMA, LIVE_SLUG_INDEX_SQL].map(sql => db.prepare(sql)));
     schemaEnsured = true;
   }
 
@@ -1101,16 +1102,8 @@ class ProjectRepository {
     requestedSlug = baseSlug,
   ): Promise<Set<string>> {
     await this.ensureSchema(db);
-    // Read the whole numeric candidate range once instead of a D1 round trip per suffix.
-    const { results } = await db.prepare(
-      `SELECT DISTINCT slug FROM projects
-       WHERE (slug = ? OR slug = ? OR (substr(slug, 1, ?) = ? AND substr(slug, ?, 1) BETWEEN '0' AND '9' AND length(slug) <= ?))
-       AND (is_deleted = 0 OR is_deleted IS NULL)
-       AND (? IS NULL OR id <> ?)`,
-    ).bind(
-      requestedSlug, baseSlug, baseSlug.length + 1, `${baseSlug}-`, baseSlug.length + 2, baseSlug.length + 6,
-      excludeProjectId ?? null, excludeProjectId ?? null,
-    ).all<{ slug: string }>();
+    const query = occupiedSlugQuery(baseSlug, requestedSlug, excludeProjectId);
+    const { results } = await db.prepare(query.sql).bind(...query.params).all<{ slug: string }>();
     return new Set(results.map((row) => row.slug));
   }
 

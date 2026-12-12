@@ -137,6 +137,12 @@ and transaction-local project invalidation triggers. Lists and authorization are
 always read fresh; the aggregate rows survive cold starts, expire after five
 minutes and are capped at 128. Neither migration deletes business records.
 
+Apply `migrations/0012_hot_read_budget.sql` before the newest release as well.
+It adds a live-slug covering index and a bounded, generation-checked snapshot of
+the existing recommendation feature universe. Feature mutations invalidate it
+inside the same D1 transaction; cold Workers read at most 24 snapshot parts.
+No source features, candidate limit, visibility checks or model budget changes.
+
 The index migration can be rerun. Runtime schema bootstrap also
 creates the deployment, pending-storage and legacy-timestamp repair indexes.
 The two-minute cron retains deployment recovery, points and notifications.

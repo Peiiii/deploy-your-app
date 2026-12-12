@@ -1,4 +1,5 @@
-import type { Interest, Feature } from './ranking';
+import type { Interest } from './ranking';
+export { features, invalidateFeatures } from './feature-snapshot';
 export interface Settings {
   enabled: number;
   percent: number;
@@ -49,20 +50,6 @@ export async function interests(db: D1Database, subject: string): Promise<Intere
     .bind(subject, Date.now() - 35 * 86400000)
     .all<Interest>();
   return result.results || [];
-}
-let featureCache: { db: D1Database | string; until: number; items: Feature[] } | null = null;
-export async function features(
-  db: D1Database,
-  cacheKey: D1Database | string = db
-): Promise<Feature[]> {
-  if (featureCache?.db === cacheKey && featureCache.until > Date.now()) return featureCache.items;
-  const result = await db.prepare('SELECT * FROM explore_rec_features LIMIT 1500').all<Feature>();
-  const items = result.results || [];
-  featureCache = { db: cacheKey, until: Date.now() + 30000, items };
-  return items;
-}
-export function invalidateFeatures() {
-  featureCache = null;
 }
 export async function saveBatch(db: D1Database, batch: Batch) {
   await db

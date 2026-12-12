@@ -12,7 +12,7 @@ const mf = new Miniflare({ outboundService: async (request) => {
   assert.equal(new URL(request.url).pathname, '/chat/completions');
   const body = await request.json(); aiBodies.push(body);
   return new Response(JSON.stringify({ choices: [{ message: { content: aiContent } }] }), { status: aiStatus, headers: { 'Content-Type': 'application/json' } });
-}, modules: true, script: built.outputFiles[0].text, compatibilityDate: '2026-09-18', d1Databases: ['PROJECTS_DB'], bindings: { DASHSCOPE_API_KEY: 'local-test-placeholder', PLATFORM_AI_BASE_URL: 'https://model.test', APPS_ROOT_DOMAIN: 'gemigo.app', DEPLOY_TARGET: 'r2' } });
+}, modules: [{ type: 'ESModule', path: 'address-test.js', contents: built.outputFiles[0].text }], compatibilityDate: '2026-09-18', d1Databases: ['PROJECTS_DB'], bindings: { DASHSCOPE_API_KEY: 'local-test-placeholder', PLATFORM_AI_BASE_URL: 'https://model.test', APPS_ROOT_DOMAIN: 'gemigo.app', DEPLOY_TARGET: 'r2' } });
 let cookie = '';
 async function request(path, method = 'GET', body, authenticated = true) {
   return mf.dispatchFetch(`https://gemigo.test/api/v1${path}`, {
