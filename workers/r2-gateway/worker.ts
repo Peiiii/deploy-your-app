@@ -207,7 +207,7 @@ const checkCentralThumbnail = async (env: Env, slug: string): Promise<Response> 
     status: ready ? 200 : 202,
     headers: {
       'access-control-allow-origin': '*',
-      'cache-control': 'no-store',
+      'cache-control': ready ? (optimized ? OPTIMIZED_THUMBNAIL_CACHE_CONTROL : LEGACY_THUMBNAIL_CACHE_CONTROL) : 'no-store',
       'content-type': optimized
         ? 'image/webp'
         : usableLegacy ? (legacy.httpMetadata?.contentType ?? 'image/png') : 'image/svg+xml',

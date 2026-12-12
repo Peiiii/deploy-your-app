@@ -60,6 +60,7 @@ const optimizedHeadResponse = await gatewayHandler.fetch(
 );
 assert.equal(optimizedHeadResponse.status, 200);
 assert.equal(optimizedHeadResponse.headers.get('content-type'), 'image/webp');
+assert.match(optimizedHeadResponse.headers.get('cache-control') ?? '', /max-age=86400/);
 const optimizedLegacyResponse = await gatewayHandler.fetch(
   new Request('https://demo-app.gemigo.app/__thumbnail.png'),
   optimizedEnv as never,
@@ -99,6 +100,7 @@ const pendingHeadResponse = await gatewayHandler.fetch(
 assert.equal(pendingHeadResponse.status, 202);
 assert.equal(pendingHeadResponse.headers.get('access-control-allow-origin'), '*');
 assert.equal(pendingHeadResponse.headers.get('x-gemigo-thumbnail'), 'generating');
+assert.equal(pendingHeadResponse.headers.get('cache-control'), 'no-store');
 const latinPlaceholderResponse = await gatewayHandler.fetch(
   new Request(
     'https://assets.gemigo.app/thumbnails/journal-app.webp?name=Journal&seed=project-j',
@@ -147,6 +149,7 @@ const legacyHeadResponse = await gatewayHandler.fetch(
 );
 assert.equal(legacyHeadResponse.status, 200);
 assert.equal(legacyHeadResponse.headers.get('content-type'), 'image/png');
+assert.match(legacyHeadResponse.headers.get('cache-control') ?? '', /max-age=60(?:,|$)/);
 await Promise.all(waitUntilPromises.splice(0));
 
 let promoted = false;

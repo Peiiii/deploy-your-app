@@ -34,8 +34,16 @@ WG-01本地验证：50张图五处并发引用仅50次HEAD；10次模拟页面�
 
 ### WG-04 固定公共运行时从付费计量执行链退出
 
-缩略图去重已于16:45在gh-pages的Pages Production 4e65ce2b-1c73-4fea-b34b-15fe78bbf94d生效，首页实际采用index-C5c1hu4A.js。继续减少旧客户端也会发出的平台脚本请求：新增assets-only目标gemigo-public-runtime，只承接现有中央/runtime/*、中央字体runtime精确路径、各应用统一favicon runtime精确路径；应用HTML/上传文件/API/缩略图/字体代理/analytics仍在原网关。
+缩略图去重已于16:45在gh-pages的Pages Production 4e65ce2b-1c73-4fea-b34b-15fe78bbf94d生效，首页实际采用index-C5c1hu4A.js。继续减少旧客户端也会发出的平台脚本请求：复用现有assets-only目标gemigo-docs，只承接现有中央/runtime/*、中央字体runtime精确路径、各应用统一favicon runtime精确路径；应用HTML/上传文件/API/缩略图/字体代理/analytics仍在原网关。
 
 方案Review：无Worker业务脚本、R2/D1/Secrets绑定或新公共桶，只有4份原已公开的固定字节。Tailwind/许可证沿runtime-assets.json校验SHA256，字体/favicon从原TS常量生成，不复制业务源码。构建目录严格拒绝所有未批准文件和symlink。中央runtime不得因此在其它租户host开放；favicon本来就在所有应用同路径提供。apex跳转保持；unknown/private path维持404。官方静态资源模型免费且不受Worker请求日额计量，必须run_worker_first=false。恢复办法是删除新3条更精确路由回到原网关，原实现保留。
 
 验证门：4份GET逐字节、HEAD、ETag/304、CORS/nosniff/cache header、private/unknown404和非法文件发布拒绝；明确配置的路由优先级与其它租户隔离在线回查。未完成前不能把本地静态文件当作已经节省生产请求。
+
+
+17:00发布时新Worker创建被100个Workers的免费数量限制拒绝（10037）。改为复用现有gemigo-docs静态部署：保留原docs.gemigo.io及其curated构建，加入相同3条公共资源白名单路由，4文件经严格允许列表后合入docs输出，保留原headers。删除未生效的新Worker配置；不删除其它应用、不付费。依旧无业务Worker脚本/数据绑定，中央资源和其它租户隔离验证继续执行。
+
+
+17:08复用目标的发布前核验：95个既有文档构建文件中84个与线上逐字节一致（包括SDK与包归档）；11个HTML差异为原有Cloudflare Web Analytics注入，首页正文与链接一致。既有gemigo-docs无业务bindings，保留docs.gemigo.io；仅加3条更精确资源路由。沿现有config与构建合入4文件并合并原headers，不创建Worker或更改套餐。
+
+缩略图缓存进一步按真实GET缓存寿命区分：优化WebP为86400秒，旧PNG为60秒；pending 202仍no-store。就绪HEAD公开同一Cache-Control，新客户端读取它；遇到旧服务no-store保守按60秒复验，session键v2隔离早期缓存。版本URL、就绪转移与图片更新检测保持。HTTP现存缩略图/旧PNG/占位图回归验证相应headers。

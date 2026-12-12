@@ -4,12 +4,12 @@ const { createThumbnailReadinessChecker } = readinessModule as typeof import('..
 
 let saved: string | null = null;
 const storage = { getItem: () => saved, setItem: (_key: string, value: string) => { saved = value; } };
-let now = 0, requests = 0, status = 200;
+let now = 0, requests = 0, status = 200, cacheControl = 'public, max-age=86400';
 const request: typeof fetch = async (_url, init) => {
   requests++;
   assert.equal(init?.method, 'HEAD');
   assert.equal(init?.cache, 'no-store', 'placeholder GET responses must not be mistaken for ready HEAD responses');
-  return new Response(null, { status });
+  return new Response(null, { status, headers: { 'cache-control': cacheControl } });
 };
 const checker = () => createThumbnailReadinessChecker({ fetch: request, now: () => now, storage: () => storage });
 const check = checker();
@@ -39,4 +39,12 @@ await restricted('restricted'); await restricted('restricted');
 assert.equal(requests, 56, 'restricted storage still uses the in-memory success');
 const corrupt = createThumbnailReadinessChecker({ fetch: request, storage: () => ({ getItem: () => '{broken', setItem: () => {} }) });
 await corrupt('corrupt');
+cacheControl = 'public, max-age=60';
+await check('legacy');
+const beforeLegacy = requests;
+now += 59_999; await check('legacy'); assert.equal(requests, beforeLegacy);
+now += 1; await check('legacy'); assert.equal(requests, beforeLegacy + 1, 'legacy readiness uses its actual shorter image cache');
+cacheControl = 'no-store'; await check('old-server');
+const beforeOldServer = requests;
+now += 60_000; await check('old-server'); assert.equal(requests, beforeOldServer + 1, 'older deployments conservatively expire after one minute');
 console.log(JSON.stringify({ passed: true, galleryUrls: 50, simultaneousUses: 250, reloads: 10, repeatedReadyRequests: 0 }));

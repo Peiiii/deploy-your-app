@@ -1,5 +1,5 @@
 const READY_TTL_MS = 24 * 60 * 60 * 1000;
-const STORAGE_KEY = 'gemigo.thumbnail-readiness.v1';
+const STORAGE_KEY = 'gemigo.thumbnail-readiness.v2';
 const MAX_READY_URLS = 512;
 type ReadinessStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -37,7 +37,9 @@ export const createThumbnailReadinessChecker = (options: {
         for (const [key, until] of ready) if (until <= now()) ready.delete(key);
         ready.delete(url);
         if (ready.size >= MAX_READY_URLS) ready.delete(ready.keys().next().value!);
-        ready.set(url, now() + READY_TTL_MS);
+        const maxAge = response.headers.get('cache-control')?.match(/(?:^|,)\s*max-age=(\d+)/i)?.[1];
+        const ttl = maxAge === undefined ? 60_000 : Math.min(READY_TTL_MS, Number(maxAge) * 1000);
+        ready.set(url, now() + ttl);
         try { storage()?.setItem(STORAGE_KEY, JSON.stringify([...ready])); } catch { /* Keep the in-memory result. */ }
       }
       return response.status;

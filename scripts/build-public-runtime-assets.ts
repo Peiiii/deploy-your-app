@@ -40,14 +40,20 @@ for (const [path, body] of [[FONT_RUNTIME_PATH, FONT_RUNTIME], [SMART_FAVICON_PA
   await mkdir(new URL('./', target), { recursive: true });
   await writeFile(target, body);
 }
-await writeFile(new URL('_headers', output), `/*
-  X-Content-Type-Options: nosniff
-  Access-Control-Allow-Origin: *
-/runtime/*
-  Cache-Control: public, max-age=31536000, immutable
-${FONT_RUNTIME_PATH}
-  Cache-Control: public, max-age=31536000, immutable
-${SMART_FAVICON_PATH}
-  Cache-Control: no-cache
-`);
+const headers = [...Object.values(manifest).map(entry => entry.path), FONT_RUNTIME_PATH, SMART_FAVICON_PATH]
+  .map(path => `${path}\n  X-Content-Type-Options: nosniff\n  X-Gemigo-Runtime: static-assets\n  Access-Control-Allow-Origin: *\n  Cache-Control: ${path === SMART_FAVICON_PATH ? 'no-cache' : 'public, max-age=31536000, immutable'}\n`).join('');
+await writeFile(new URL('_headers', output), headers);
+if (process.argv.includes('--copy-to-docs')) {
+  const docs = new URL('../developer-docs/dist/', import.meta.url);
+  await readFile(new URL('index.html', docs)); // Require the existing curated docs build first.
+  for (const path of allowed) {
+    if (path === '_headers') continue;
+    const target = new URL(path, docs);
+    await mkdir(new URL('./', target), { recursive: true });
+    await writeFile(target, await readFile(new URL(path, output)));
+  }
+  const marker = '# Public platform runtimes';
+  const previous = await readFile(new URL('_headers', docs), 'utf8');
+  await writeFile(new URL('_headers', docs), previous.split(marker)[0] + '\n' + marker + '\n' + headers);
+}
 console.log(JSON.stringify({ output: fileURLToPath(output), publicAssets: 4, vendorDigests: 'verified' }));

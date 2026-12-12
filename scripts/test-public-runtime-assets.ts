@@ -27,6 +27,7 @@ if (base) {
     const actual = new Uint8Array(await response.arrayBuffer());
     assert.equal(digest(actual), digest(await readFile(new URL('.' + path, directory))), path);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('x-gemigo-runtime'), 'static-assets');
     assert.equal(response.headers.get('access-control-allow-origin'), '*');
     assert.match(response.headers.get('content-type') ?? '', path.endsWith('.js') ? /javascript/ : /text\/plain/);
     const cache = response.headers.get('cache-control') ?? '';
