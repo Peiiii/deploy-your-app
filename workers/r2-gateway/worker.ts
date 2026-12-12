@@ -1,5 +1,5 @@
 import { addAppAnalytics, APP_ANALYTICS_SCRIPT, APP_ANALYTICS_BEACON, APP_ANALYTICS_RUNTIME } from './app-analytics';
-import { FONT_ROUTE_PREFIX, FONT_RUNTIME_PATH, FONT_RUNTIME, FONT_CSS_MARKER, serveGoogleFont, rewriteFontHtml, rewriteFontCss, readSmallDocument } from './google-fonts';
+import { FONT_ROUTE_PREFIX, FONT_RUNTIME_PATH, FONT_RUNTIME, FONT_CSS_MARKER, MAX_DOCUMENT_BYTES, serveGoogleFont, rewriteFontHtml, rewriteFontCss, readSmallDocument } from './google-fonts';
 import runtimeAssets from './runtime-assets.json';
 import { addSmartFavicon, faviconFallback, SMART_FAVICON_FALLBACK_PATH, SMART_FAVICON_PATH, SMART_FAVICON_RUNTIME } from './smart-favicon';
 
@@ -224,6 +224,10 @@ const RELEASE_ASSET_CACHE_SECONDS = 86400;
 type DeploymentPointer = { prefix: string; previousPrefix?: string };
 type CacheState = 'HIT' | 'MISS' | 'BYPASS';
 
+const objectCacheSeconds = (key: string): number =>
+  key.startsWith('platform/runtime/') || /^apps\/[^/]+\/releases\//.test(key)
+    ? RELEASE_ASSET_CACHE_SECONDS : LEGACY_ASSET_CACHE_SECONDS;
+
 const siteCacheKey = (url: URL, kind: string, key: string): Request =>
   new Request(`${url.origin}/__gemigo_cache/v1/${kind}/${encodeURIComponent(key)}`);
 
@@ -275,23 +279,24 @@ const resolveDeployment = async (
 const readSiteObject = async (
   url: URL, key: string, bucket: R2BucketBinding, ctx: ExecutionContext,
   bypass: boolean, store: boolean,
-): Promise<{ response: Response; state: CacheState } | null> => {
+): Promise<{ response: Response; state: CacheState; key: string } | null> => {
   const cacheKey = siteCacheKey(url, 'object', key);
   const cached = bypass ? undefined : await readSiteCache(cacheKey);
-  if (cached) return { response: cached, state: 'HIT' };
+  if (cached) return { response: cached, state: 'HIT', key };
   const object = await bucket.get(key);
   if (!object) return null;
   const headers = new Headers();
   object.writeHttpMetadata?.(headers);
   if (object.httpEtag) headers.set('etag', object.httpEtag);
+  if (typeof object.size === 'number') headers.set('content-length', String(object.size));
   if (!headers.has('content-type')) {
     headers.set('content-type', getContentTypeFromExt(key.split('.').pop()?.toLowerCase() ?? ''));
   }
-  const ttl = key.startsWith('platform/runtime/') || /^apps\/[^/]+\/releases\//.test(key) ? RELEASE_ASSET_CACHE_SECONDS : LEGACY_ASSET_CACHE_SECONDS;
+  const ttl = objectCacheSeconds(key);
   headers.set('cache-control', `public, max-age=${ttl}`);
   const response = new Response(object.body, { headers });
   if (store) writeSiteCache(ctx, cacheKey, response.clone());
-  return { response, state: bypass ? 'BYPASS' : 'MISS' };
+  return { response, state: bypass ? 'BYPASS' : 'MISS', key };
 };
 
 const matchesEtag = (condition: string | null, etag: string | null): boolean => {
@@ -537,9 +542,31 @@ export default {
       if (request.method === 'HEAD' || matchesEtag(request.headers.get('if-none-match'), headers.get('etag'))) {
         return respondWithValidation(request, result.response, headers, ctx);
       }
+      // The existing font policy leaves >1 MiB documents unchanged. Their
+      // remaining runtime additions depend on origin/object, not the SPA path.
+      // Cache that projection once, including for arbitrary fallback requests.
+      const largeDocument = Number(result.response.headers.get('content-length')) > MAX_DOCUMENT_BYTES;
+      const documentKey = largeDocument ? siteCacheKey(url, 'large-document-v1', JSON.stringify([
+        result.key, headers.get('etag'), analyticsEnabled,
+      ])) : undefined;
+      const cachedDocument = documentKey && !bypass ? await readSiteCache(documentKey) : undefined;
+      if (cachedDocument) {
+        if (result.response.body) ctx.waitUntil(result.response.body.cancel());
+        headers.set('x-gemigo-document-cache', 'HIT');
+        return respondWithValidation(request, cachedDocument, headers, ctx);
+      }
       // Origin objects stay byte-for-byte intact; this is a delivery-only URL substitution.
-      const fonts = await rewriteFontHtml(new Response(result.response.body, { headers }), url.href, `https://${CENTRAL_THUMBNAIL_HOST}.${rootDomain}`);
+      const input = new Response(result.response.body, { headers });
+      const fonts = largeDocument ? input : await rewriteFontHtml(input, url.href, `https://${CENTRAL_THUMBNAIL_HOST}.${rootDomain}`);
       const response = rewriteSharedRuntime(fonts, rootDomain, url.origin, analyticsEnabled);
+      if (documentKey) {
+        headers.set('x-gemigo-document-cache', bypass ? 'BYPASS' : 'MISS');
+        if (store) {
+          const cachedHeaders = new Headers(headers);
+          cachedHeaders.set('cache-control', `public, max-age=${objectCacheSeconds(result.key)}`);
+          writeSiteCache(ctx, documentKey, new Response(response.clone().body, { headers: cachedHeaders }));
+        }
+      }
       return respondWithValidation(request, response, headers, ctx);
     }
     if (headers.get('content-type')?.includes('text/css') && url.searchParams.get(FONT_CSS_MARKER) === 'v1'

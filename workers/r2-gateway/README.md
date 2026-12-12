@@ -127,3 +127,9 @@ Google font styles are loaded without delaying the visual CSS: direct font links
 ## Static platform runtime routing
 
 The fixed public Tailwind/font/favicon runtimes are also built from these same source owners by [public-runtime](../public-runtime/README.md). Its more-specific route whitelist serves those existing URLs as free static assets; app files, thumbnails, font proxy calls and analytics keep this gateway. After changing the runtime constants or manifest, publish both affected targets with `pnpm --filter deploy-your-app-r2-gateway run deploy && pnpm deploy:public-runtime`. Do not copy private app objects to the static runtime directory.
+
+### Large HTML delivery budget
+
+For HTML larger than the existing 1 MiB font-transform limit, the gateway reuses its fully transformed delivery in the existing edge cache, keyed by origin, actual R2 object/release and runtime ETag. SPA fallback paths share that projection. Analytics, Tailwind replacement and favicon delivery remain present; source objects stay unchanged. Versioned releases retain the existing one-day edge TTL and mutable legacy objects retain five seconds. Browser responses remain `no-cache`; HEAD/304, forced refresh and `no-store` keep their original semantics. `x-gemigo-document-cache` reports HIT/MISS/BYPASS. A cold projection still performs the original shared-runtime transform; this cache does not prevent external requests from counting toward Workers quotas and must not be described as a WAF block.
+
+Verification: `node scripts/test-large-app-delivery.mjs` and `./server/node_modules/.bin/tsx scripts/test-app-delivery-cache.ts`, plus the original runtime/font regressions.

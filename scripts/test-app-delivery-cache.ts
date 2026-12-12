@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import gatewayModule from '../workers/r2-gateway/worker';
 
 const gateway = gatewayModule.default;
@@ -47,7 +48,8 @@ const env = { APPS_ROOT_DOMAIN: 'gemigo.app', ASSETS: {
     const text = objects.get(key);
     return text === undefined ? null : {
       body: new Response(text).body,
-      httpEtag: `"${text}"`,
+      size: new TextEncoder().encode(text).byteLength,
+      httpEtag: `"${createHash('sha256').update(text).digest('hex')}"`,
       writeHttpMetadata(headers: Headers) {
         headers.set('content-type', key.endsWith('.html') ? 'text/html' : 'application/javascript');
         headers.set('cache-control', 'public, max-age=31536000, immutable');
@@ -132,6 +134,36 @@ try {
   assert.equal(reads.length, 2);
   assert.equal(cached.size, cacheSize);
   assert.equal((await request('/', {}, 'POST')).response.headers.get('x-gemigo-cache'), 'BYPASS');
+
+  const largeHtml = '<html><head><title>large</title></head><body>' + 'x'.repeat(3 * 1024 * 1024) + '</body></html>';
+  objects.set('apps/large/deployment.json', JSON.stringify({ prefix: 'apps/large/releases/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' }));
+  objects.set('apps/large/releases/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/index.html', largeHtml);
+  htmlRewrites = 0;
+  assert.equal((await request('/', {}, 'GET', 'large')).response.headers.get('x-gemigo-document-cache'), 'MISS');
+  assert.equal(htmlRewrites, 1, 'a large document is transformed once without buffering for the already-disabled font transform');
+  htmlRewrites = 0;
+  for (const path of ['/api/user/ismustmobile', '/Public/Mobile/ecshe_css/wapmain.css', '/other/deep/route', '/?tracking=anything']) {
+    const result = await request(path, {}, 'GET', 'large');
+    assert.equal(result.body, largeHtml);
+    assert.equal(result.response.headers.get('x-gemigo-document-cache'), 'HIT');
+    assert.equal(result.response.headers.get('cache-control'), 'no-cache');
+  }
+  assert.equal(htmlRewrites, 0, 'different SPA fallback paths reuse the same large-object projection');
+  const beforeNoStore = cached.size;
+  assert.equal((await request('/', { 'cache-control': 'no-store' }, 'GET', 'large')).response.headers.get('x-gemigo-document-cache'), 'BYPASS');
+  assert.equal(cached.size, beforeNoStore);
+  assert.equal(htmlRewrites, 1);
+  objects.set('apps/large/deployment.json', JSON.stringify({ prefix: 'apps/large/releases/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' }));
+  objects.set('apps/large/releases/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/index.html', largeHtml.replace('<title>large</title>', '<title>new</title>'));
+  now += 5001;
+  const newLarge = await request('/', {}, 'GET', 'large');
+  assert.ok(newLarge.body.includes('<title>new</title>'));
+  assert.equal(newLarge.response.headers.get('x-gemigo-document-cache'), 'MISS');
+  objects.set('apps/large-other/current/index.html', largeHtml.replace('<title>large</title>', '<title>other tenant</title>'));
+  assert.ok((await request('/', {}, 'GET', 'large-other')).body.includes('<title>other tenant</title>'));
+  objects.set('apps/large-other/current/index.html', largeHtml.replace('<title>large</title>', '<title>legacy changed</title>'));
+  now += 5001;
+  assert.ok((await request('/', {}, 'GET', 'large-other')).body.includes('<title>legacy changed</title>'));
 
   for (const pointer of ['bad json', JSON.stringify({ prefix: 'apps/other/current' }), 'null']) {
     objects.set('apps/broken/deployment.json', pointer);

@@ -4,7 +4,7 @@ export const FONT_PREFIX = `${FONT_ROUTE_PREFIX}v3/`;
 export const FONT_RUNTIME_PATH = '/__gemigo/google-fonts-runtime.v1.js';
 export const FONT_CSS_MARKER = '__gemigo_fonts';
 const UPSTREAM_TIMEOUT_MS = 2500;
-const MAX_DOCUMENT_BYTES = 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 1024 * 1024;
 const CSS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 function fontUrl(value: string, origin: string): string | null {

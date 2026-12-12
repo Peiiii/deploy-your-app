@@ -21,3 +21,13 @@ contract-id=D1-20261210；flow=bugfix；scope-revision=5（新增生产扫描流
 | WG-07 | true | investigating | 网关出现集中扫描及资源超限；当前核查现有边缘访问权限与重复页面处理，须以生产路径重放及后续增长核验，不把自然回落当作已部署拦截。 |
 
 设计：[D1扫描预算](../../designs/2026-12-10-d1-scan-budget.design.md)。公开结果：[status.md](status.md)；机器投影：[2026-12-12-repeat-exhaustion-evidence.json](2026-12-12-repeat-exhaustion-evidence.json)。原完整账号合同未删除，私有保存不等于降低验收标准；本项目局部passed不能关闭父目标。
+
+## WG-07 网关扫描与大页面投影（2026-12-12 20:50）
+
+生产扫描在同一已发布应用的多个端口与不相干路径触发约2.9 MB首页的SPA回退，整页HTMLRewriter重复执行，集中出现资源超限。原始域名/请求源、分钟CPU与账号总量只保存在私有事故owner。
+
+设计与Review：沿原readSiteObject提供实际对象key与R2字节数；超过原字体变换上限的HTML本来不进行字体改写，其余运行时注入只依赖origin/源对象/既有运行时ETag，故可按这些键复用完整派生响应，所有SPA路径共享。沿原Cache API、原release/legacy TTL与部署指针，不新增存储服务或公开客户文件。原HTML/统计/图标/Tailwind均保持；新部署、回滚、租户隔离、no-store和验证器回归必须通过。冷缓存仍有一次原变换成本，不宣称屏蔽所有CPU风险。
+
+本地真实3 MiB Worker验证完整注入与多路径相同字节、源对象不变；调用计数证明首次1次变换、其它路径0次，指针/旧版五秒失效与租户隔离通过。原runtime/fonts、全仓check与独立gateway严格类型检查通过；实现Review无未关闭finding。生产部署与重放尚待执行。
+
+两套既有凭据的边缘规则读取均被拒绝；GitHub只读检查48975633733确认zone读取成功、rulesets HTTP403/10000，不代表已开启WAF。隐藏后台管理入口不可用，未改走前台或扩大权限。扫描流量于修复发布前已自然回落，不能把该回落归因于此修复。
