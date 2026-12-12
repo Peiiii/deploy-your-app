@@ -1,43 +1,5 @@
 {
-  "user_decision": "保持免费；数据库等待2026-12-11 08:00 Asia/Shanghai重置",
-  "do_date_utc": "2026-12-09",
-  "account_rows_written": 196996,
-  "stock_rows_written": 195996,
-  "stock_share": 0.9949237547970518,
-  "stock_rollout": {
-    "deployments": {
-      "latest": {
-        "id": "e6e05dd1-3891-4859-8e58-5395b7686cd9",
-        "source": "wrangler",
-        "strategy": "percentage",
-        "author_email": "1535376447@qq.com",
-        "annotations": {
-          "workers/triggered_by": "deployment"
-        },
-        "versions": [
-          {
-            "version_id": "3be5edf4-cffd-4ec4-a550-d6f05cecb2ec",
-            "percentage": 100
-          }
-        ],
-        "created_on": "2026-12-10T08:08:49.72642Z"
-      }
-    },
-    "schedules": {
-      "schedules": [
-        {
-          "cron": "20 8 * * *",
-          "created_on": "2026-10-07T14:02:39.898411Z",
-          "modified_on": "2026-12-10T00:04:30.146234Z"
-        }
-      ]
-    },
-    "source_checks": {
-      "large_chunks": true,
-      "conditional_upsert": true,
-      "bounded_tail_delete": true
-    }
-  },
+  "visibility_scope": "public GemiGo outage recovery evidence only",
   "gemigo_api_rollout": {
     "deployment": "01f70a4d-6102-4d75-aa59-fdbffaba7cfa",
     "versions": [
@@ -71,13 +33,5 @@
       "code": "DATABASE_QUOTA_EXCEEDED",
       "retryAt": "2026-12-11T00:00:00.000Z"
     }
-  },
-  "stock_local_benchmark": {
-    "fixture": "4MiB non-uniform JSON; full payload changes each of 20 checkpoints",
-    "legacy_row_changes": 5600,
-    "new_row_changes": 340,
-    "unchanged_save_row_changes": 0,
-    "tests_passed": 24
-  },
-  "stock_status_http_check": "Local direct workers.dev connection timed out; not claimed healthy from this check"
+  }
 }
