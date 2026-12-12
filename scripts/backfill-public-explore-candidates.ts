@@ -18,7 +18,14 @@ export async function backfillPublicCandidates(query: (statements: Query[]) => P
     const sources = page.results as CandidateSource[];
     if (!sources.length) break;
     projects += sources.length;
-    if (apply) for (let i = 0; i < sources.length; i += 5) await run([publicCandidateBackfillBatch(sources.slice(i, i + 5))]);
+    if (apply) for (let i = 0; i < sources.length;) {
+      let end = sources.length, statement: Query;
+      for (;;) {
+        try { statement = publicCandidateBackfillBatch(sources.slice(i,end)); break; }
+        catch (error) { if (!(error instanceof RangeError) || end-i===1) throw error; end=i+Math.ceil((end-i)/2); }
+      }
+      await run([statement]); i=end;
+    }
     after = sources[sources.length - 1].id;
     console.log(JSON.stringify({ event: 'backfill', apply, projects, rowsRead, rowsWritten }));
   }

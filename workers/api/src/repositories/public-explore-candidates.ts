@@ -68,15 +68,23 @@ export const PUBLIC_CANDIDATE_SCHEMA = [
 
 /** CAS avoids overwriting newer source-trigger results during an online backfill. */
 export function publicCandidateBackfillBatch(sources: CandidateSource[]): { sql: string; params: unknown[] } {
-  if (!sources.length || sources.length > 5) throw new Error('Candidate backfill batch must contain 1–5 projects');
+  if (!sources.length || sources.length > 50) throw new RangeError('Candidate backfill batch must contain 1–50 projects');
   const columns = ['candidate_id', 'candidate_tokens', ...PUBLIC_CANDIDATE_FIELDS.map((_,i) => 'v'+i)];
+  const values = sources.map(source => [source.id, publicCandidateTokens(source), ...PUBLIC_CANDIDATE_FIELDS.map(k => source[k])]);
+  const encoded = JSON.stringify(values);
+  const compact = new TextEncoder().encode(encoded).byteLength <= 524288;
+  if (!compact && sources.length > 1) throw new RangeError('Candidate batch exceeds 512 KiB; split it');
+  // One JSON bind avoids the 100-bind ceiling. Large single sources retain the
+  // original typed VALUES path so JSON escaping cannot exceed a bind's limit.
+  const input = compact ? `SELECT ${columns.map((_,i) => `json_extract(value,'$[${i}]')`).join(',')} FROM json_each(?)`
+    : `VALUES (${columns.map(() => '?').join(',')})`;
   return {
-    sql: `WITH input(${columns.join(',')}) AS (VALUES ${sources.map(() => '('+columns.map(() => '?').join(',')+')').join(',')})
+    sql: `WITH input(${columns.join(',')}) AS (${input})
       INSERT INTO public_explore_candidate_rows(project_id,tokens)
       SELECT p.id,input.candidate_tokens FROM input JOIN projects p INDEXED BY sqlite_autoindex_projects_1 ON p.id=input.candidate_id
       WHERE ${PUBLIC_CANDIDATE_ELIGIBLE} AND ${PUBLIC_CANDIDATE_FIELDS.map((k,i) => `p.${k} IS input.v${i}`).join(' AND ')}
       ON CONFLICT(project_id) DO NOTHING`,
-    params: sources.flatMap(source => [source.id, publicCandidateTokens(source), ...PUBLIC_CANDIDATE_FIELDS.map(k => source[k])]),
+    params: compact ? [encoded] : values[0],
   };
 }
 export function publicCandidateBackfill(source: CandidateSource): { sql: string; params: unknown[] } {
