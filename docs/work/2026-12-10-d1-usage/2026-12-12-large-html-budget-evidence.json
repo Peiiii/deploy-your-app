@@ -1,0 +1,79 @@
+{
+  "visibility_scope": "public-own-product-allowlist",
+  "product": "GemiGo",
+  "sourceCommit": "42c48502d6da01d504c5206950d3d925b12cb001",
+  "deployment": {
+    "version": "6e0fff3f-a4b5-4d66-934e-5b9036d04ab6",
+    "percentage": 100,
+    "at": "2026-12-12T13:02:14.322706Z"
+  },
+  "productionReplay": {
+    "at": "2026-12-12T13:04:33.150192+00:00",
+    "statuses": [
+      200,
+      200,
+      200
+    ],
+    "bytes": [
+      2929231,
+      2929231,
+      2929231
+    ],
+    "sameBodyAcrossFallbackPaths": true,
+    "documentCache": [
+      "MISS",
+      "HIT",
+      "HIT"
+    ],
+    "cpuMs": [
+      6,
+      7,
+      4
+    ],
+    "outcomes": [
+      "ok",
+      "ok",
+      "ok"
+    ],
+    "faviconPreserved": true,
+    "analyticsPreserved": true,
+    "privatePathStatus": 404
+  },
+  "mainHealth": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/explore",
+      "status": 200
+    }
+  ],
+  "validation": {
+    "realWorkerThreeMiB": true,
+    "noEtagRuntimeInvalidation": true,
+    "releaseRollbackLegacyFreshness": true,
+    "noStoreAndValidators": true,
+    "originalRuntimeAndFontsRegressions": true,
+    "gatewayStrictTypecheck": true,
+    "repositoryCheck": true
+  },
+  "edgeAccess": {
+    "zoneLookupStatus": 200,
+    "rulesetsReadStatus": 403,
+    "errorCodes": [
+      10000
+    ],
+    "mutated": false,
+    "run": "https://github.com/Peiiii/deploy-your-app/actions/runs/48975633733"
+  },
+  "acceptance": {
+    "wholeUtcDay": "observing",
+    "preMeteringScannerBlockApplied": false,
+    "naturalTrafficDeclineAttributedToFix": false
+  }
+}

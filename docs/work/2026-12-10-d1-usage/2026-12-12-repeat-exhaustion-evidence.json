@@ -12,9 +12,11 @@
     },
     {
       "service": "R2 gateway",
-      "version": "84a4f110-e2de-4643-b35b-f09273838375",
-      "at": "2026-12-12T09:10:17Z",
-      "percentage": 100
+      "version": "6e0fff3f-a4b5-4d66-934e-5b9036d04ab6",
+      "at": "2026-12-12T13:02:14.322706Z",
+      "percentage": 100,
+      "previousVersion": "84a4f110-e2de-4643-b35b-f09273838375",
+      "sourceCommit": "42c48502d6da01d504c5206950d3d925b12cb001"
     },
     {
       "service": "existing gemigo-docs asset host",
@@ -249,5 +251,14 @@
     },
     "unchangedCron": "*/2 * * * *",
     "scope": "feature data and occupied-address reads only; fresh catalog visibility, permissions, model budget and full candidate limit preserved"
+  },
+  "largeHtmlProtection": {
+    "evidence": "2026-12-12-large-html-budget-evidence.json",
+    "cpuMs": [
+      6,
+      7,
+      4
+    ],
+    "edgeBlockingApplied": false
   }
 }
